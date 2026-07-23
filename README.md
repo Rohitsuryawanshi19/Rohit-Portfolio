@@ -222,7 +222,7 @@ This portfolio is optimized for deployment on any static hosting platform:
 
 ## 📄 License
 
-This project is open source and available under the [MIT License](LICENSE).
+This project is Open Source Project!!!
 
 ---
 
