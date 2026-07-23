@@ -1,0 +1,62 @@
+import React, { useEffect, useState } from 'react';
+import { motion, useSpring } from 'framer-motion';
+
+const CustomCursor = () => {
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [isHovering, setIsHovering] = useState(false);
+
+  const springConfig = { damping: 25, stiffness: 150 };
+  const cursorX = useSpring(0, springConfig);
+  const cursorY = useSpring(0, springConfig);
+
+  useEffect(() => {
+    const moveMouse = (e: MouseEvent) => {
+      cursorX.set(e.clientX - 16);
+      cursorY.set(e.clientY - 16);
+      setMousePosition({ x: e.clientX, y: e.clientY });
+    };
+
+    const handleHover = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      setIsHovering(
+        target.tagName === 'BUTTON' || 
+        target.tagName === 'A' || 
+        target.closest('button') !== null || 
+        target.closest('a') !== null
+      );
+    };
+
+    window.addEventListener('mousemove', moveMouse);
+    window.addEventListener('mouseover', handleHover);
+
+    return () => {
+      window.removeEventListener('mousemove', moveMouse);
+      window.removeEventListener('mouseover', handleHover);
+    };
+  }, [cursorX, cursorY]);
+
+  return (
+    <>
+      {/* Main Cursor Dot */}
+      <motion.div
+        className="fixed top-0 left-0 w-8 h-8 bg-purple-500/30 rounded-full pointer-events-none z-[9999] mix-blend-screen border border-purple-500/50"
+        style={{
+          x: cursorX,
+          y: cursorY,
+          scale: isHovering ? 2.5 : 1,
+        }}
+        transition={{ type: 'spring', damping: 20, stiffness: 250 }}
+      />
+      
+      {/* Spotlight Effect */}
+      <div 
+        className="fixed inset-0 pointer-events-none z-[9998] transition-opacity duration-300"
+        style={{
+          background: `radial-gradient(600px circle at ${mousePosition.x}px ${mousePosition.y}px, rgba(139, 92, 246, 0.05), transparent 80%)`
+        }}
+      />
+    </>
+  );
+};
+
+export default CustomCursor;
