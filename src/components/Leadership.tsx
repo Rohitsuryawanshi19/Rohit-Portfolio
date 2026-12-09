@@ -43,6 +43,16 @@ const Leadership = () => {
                       )}
                     </div>
                     <p className="text-sm text-purple-400 mt-1">{item.organization}</p>
+                    {item.highlights && item.highlights.length > 0 && (
+                      <ul className="mt-3 space-y-1.5">
+                        {item.highlights.map((point, idx) => (
+                          <li key={idx} className="flex items-start gap-2 text-sm text-muted-foreground leading-relaxed">
+                            <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-purple-500 shrink-0" />
+                            <span>{point}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 ))}
               </div>

@@ -10,11 +10,11 @@ export const skillCategories: SkillCategory[] = [
   },
   {
     title: 'Frontend',
-    skills: ['React.js', 'Vite', 'Tailwind CSS', 'Radix UI', 'Framer Motion'],
+    skills: ['React.js', 'Vite', 'Tailwind CSS', 'GSAP', 'Framer Motion', 'Radix UI', 'Responsive Web Design'],
   },
   {
     title: 'Backend',
-    skills: ['Node.js', 'Express.js', 'Flask', 'FastAPI', 'REST APIs', 'PostgreSQL', 'MongoDB'],
+    skills: ['Node.js', 'Express.js', 'Flask', 'FastAPI', 'REST APIs', 'PostgreSQL', 'MongoDB', 'SQLite'],
   },
   {
     title: 'AI/ML & CV',

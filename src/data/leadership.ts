@@ -2,6 +2,7 @@ export interface LeadershipRole {
   role: string;
   organization: string;
   period?: string;
+  highlights?: string[];
 }
 
 export interface HackathonItem {
@@ -16,6 +17,12 @@ export const leadershipRoles: LeadershipRole[] = [
     role: 'Event Lead',
     organization: 'Marathi Club',
     period: 'Mar 2024 – Sep 2025',
+    highlights: [
+      'Led a 15-member team to plan and execute event logistics, participant registration, and on-ground coordination.',
+      'Drove community engagement and outreach, helping events reach 2,000+ attendees.',
+      'Coordinated responsibilities, schedules, and communication across the team to keep events running smoothly.',
+      'Ran club events that promoted Marathi culture and community participation.',
+    ],
   },
 ];
 

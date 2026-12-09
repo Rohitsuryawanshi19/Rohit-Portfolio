@@ -80,7 +80,7 @@ export const profile: Profile = {
       proof: '75 + 24 tests, 12-step E2E',
     },
   ],
-  // TODO(rohit): confirm email address
+  // Email confirmed from latest resume PDF
   email: 'rohitks1905@gmail.com',
   github: 'https://github.com/Rohitsuryawanshi19',
   linkedin: 'https://www.linkedin.com/in/rohit-suryawanshi-54147228a/',

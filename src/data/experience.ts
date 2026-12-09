@@ -11,19 +11,17 @@ export const experiences: ExperienceItem[] = [
   {
     role: 'AI-ML Intern',
     company: 'BharatSkillz Pvt. Ltd.',
-    location: 'Gurugram (Hybrid)',
+    location: 'Gurugram, India (Hybrid)',
     period: 'May 2025 – Jul 2025',
     description:
-      'Worked on deep learning architectures, generative AI workflows, and end-to-end machine learning pipelines.',
+      'Worked on predictive modeling, computer vision workflows, and model evaluation for real-world deployment.',
     achievements: [
       // TODO(rohit): add metric
-      'Implemented CNN and RNN architectures for sequence modeling tasks.',
+      'Implemented supervised and unsupervised machine learning algorithms for predictive modeling and data analysis.',
       // TODO(rohit): add metric
-      'Explored Transformer architectures and Generative AI models for text generation.',
+      'Developed computer vision and object detection workflows as a foundation for real-time tracking.',
       // TODO(rohit): add metric
-      'Optimized data preprocessing and feature engineering workflows for model training.',
-      // TODO(rohit): add metric
-      'Collaborated on real-world ML deployment strategies and inference workflows.',
+      'Applied model evaluation techniques and performance metrics to validate model reliability for real-world use.',
     ],
   },
 ];

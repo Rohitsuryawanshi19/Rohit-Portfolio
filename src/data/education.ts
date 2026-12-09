@@ -11,7 +11,7 @@ export const educationData: EducationItem[] = [
   {
     degree: 'B.Tech in Computer Science Engineering',
     institution: 'Vellore Institute of Technology, Bhopal',
-    duration: 'Sep 2023 – May 2027 (Expected)',
+    duration: 'Sep 2023 – Sep 2027 (Expected)',
     status: 'Final Year',
     grade: 'CGPA: 8.61',
     description: [
