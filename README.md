@@ -1,6 +1,6 @@
 # Rohit Suryawanshi — Portfolio
 
-Personal portfolio of **Rohit Suryawanshi**, Full-Stack & AI/ML Engineer (B.Tech CSE, VIT Bhopal University, 2027).
+Personal portfolio of **Rohit Suryawanshi**, Full-Stack + AI/ML Engineer (B.Tech CSE, VIT, 2027).
 
 **Live Site:** https://rohit-portfolio-sable.vercel.app/
 
@@ -61,15 +61,24 @@ npm run generate:og
 │   │   ├── Experience.tsx
 │   │   ├── Footer.tsx
 │   │   ├── Hero.tsx
+│   │   ├── Leadership.tsx
 │   │   ├── LoadingScreen.tsx
 │   │   ├── Navbar.tsx
 │   │   ├── Projects.tsx
-│   │   ├── Research.tsx
 │   │   └── Skills.tsx
 │   ├── config/
 │   │   └── site.ts            # Single source of truth for SITE_URL and metadata
 │   ├── context/
-│   │   └── ThemeContext.tsx
+│   │   ├── ThemeContext.tsx
+│   │   └── useTheme.ts
+│   ├── data/
+│   │   ├── certifications.ts
+│   │   ├── education.ts
+│   │   ├── experience.ts
+│   │   ├── leadership.ts
+│   │   ├── profile.ts
+│   │   ├── projects.ts
+│   │   └── skills.ts
 │   └── pages/
 │       ├── Home.tsx
 │       └── NotFound.tsx
@@ -84,7 +93,7 @@ npm run generate:og
 ## Content Kahan Edit Karna Hai (Where to Edit Content)
 
 - **Site URL & SEO Metadata:** Update `SITE_URL` and `SITE_META` in `src/config/site.ts` (and keep `public/robots.txt` & `public/sitemap.xml` in sync if you switch to a custom domain).
-- **Structured Portfolio Data (`src/data/`):** Portfolio content files belong in `src/data/` (currently section items live inside their respective components under `src/components/` until extracted into `src/data/`).
+- **Portfolio Content (`src/data/`):** Edit `profile.ts`, `skills.ts`, `experience.ts`, `education.ts`, `leadership.ts`, `certifications.ts`, and `projects.ts` inside `src/data/`.
 - **OG Card & Icons:** Edit `public/favicon.svg` or `scripts/generate-og.mjs`, then run `npm run generate:og`.
 
 ## License
