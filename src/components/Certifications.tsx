@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import SectionHeading from './ui/SectionHeading';
 import GlassCard from './ui/GlassCard';
-import { Award, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 
 const certs = [
   {

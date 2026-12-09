@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import SectionHeading from './ui/SectionHeading';
 import GlassCard from './ui/GlassCard';
-import { Github, ExternalLink, Layers } from 'lucide-react';
+import { Github, ExternalLink } from 'lucide-react';
 
 const projects = [
   {

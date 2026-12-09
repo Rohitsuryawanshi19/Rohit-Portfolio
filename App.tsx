@@ -7,7 +7,8 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
 import Home from './src/pages/Home.tsx';
 import NotFound from './src/pages/NotFound.tsx';
-import { ThemeProvider, useTheme } from './src/context/ThemeContext.tsx';
+import { ThemeProvider } from './src/context/ThemeContext.tsx';
+import { useTheme } from './src/context/useTheme.ts';
 
 const AppContent: React.FC = () => {
   const { theme } = useTheme();

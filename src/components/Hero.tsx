@@ -56,7 +56,7 @@ const Hero = () => {
               Available for Opportunities
             </span>
             <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tighter text-foreground mb-6">
-              ROHIT <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-500">SURYAVANSHI</span>
+              ROHIT <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-500">SURYAWANSHI</span>
             </h1>
             
             <div className="h-12 mb-8">
@@ -130,7 +130,7 @@ const Hero = () => {
                 <div className="rounded-full overflow-hidden bg-background p-[3px]">
                   <motion.img
                     src="/rohit-photo.jpg"
-                    alt="Rohit Suryavanshi"
+                    alt="Rohit Suryawanshi"
                     className="w-72 h-72 sm:w-80 sm:h-80 md:w-[340px] md:h-[340px] lg:w-[380px] lg:h-[380px] rounded-full object-cover object-top"
                     animate={{ y: [0, -8, 0] }}
                     transition={{ 

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Cpu, Moon, Sun } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext';
+import { Menu, X, Moon, Sun } from 'lucide-react';
+import { useTheme } from '../context/useTheme';
+import BrandLogo from './ui/BrandLogo';
 
 const navLinks = [
   { name: 'Home', href: '#home' },
@@ -32,16 +33,15 @@ const Navbar = () => {
       }`}
     >
       <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
-        <motion.div 
+        <motion.a
+          href="#home"
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
-          className="flex items-center gap-2 group cursor-pointer"
+          aria-label="Rohit Suryawanshi Home"
+          className="cursor-pointer"
         >
-          <div className="p-2 bg-purple-500/10 rounded-lg group-hover:bg-purple-500/20 transition-colors">
-            <Cpu className="w-6 h-6 text-purple-500" />
-          </div>
-          <span className="text-xl font-bold tracking-tighter text-foreground">Rohittt</span>
-        </motion.div>
+          <BrandLogo size="md" />
+        </motion.a>
 
         {/* Desktop Nav */}
         <div className="hidden md:flex items-center gap-8">

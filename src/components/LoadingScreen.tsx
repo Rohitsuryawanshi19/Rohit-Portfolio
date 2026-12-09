@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 
 const LoadingScreen = ({ onComplete }: { onComplete: () => void }) => {
   const [progress, setProgress] = useState(0);
@@ -47,7 +47,7 @@ const LoadingScreen = ({ onComplete }: { onComplete: () => void }) => {
               transition={{ duration: 0.8, delay: 0.1, ease: "circOut" }}
               className="inline-block ml-4 text-purple-500"
             >
-              SURYAVANSHI
+              SURYAWANSHI
             </motion.span>
           </h2>
         </motion.div>
