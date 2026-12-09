@@ -1,8 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Clock, ExternalLink, Github } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Clock,
+  ExternalLink,
+  Github,
+} from 'lucide-react';
 import { projects } from '../data/projects';
+import { caseStudies, caseStudiesBySlug } from '../data/caseStudies';
+import { SITE_META } from '../config/site';
 import GlassCard from '../components/ui/GlassCard';
+import ArchitectureDiagram from '../components/ui/ArchitectureDiagram';
 import BrandLogo from '../components/ui/BrandLogo';
 import Footer from '../components/Footer';
 import CustomCursor from '../components/CustomCursor';
@@ -11,6 +20,7 @@ import NotFound from './NotFound';
 const ProjectDetail: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const project = projects.find((p) => p.slug === slug);
+  const caseStudy = slug ? caseStudiesBySlug[slug] : undefined;
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   useEffect(() => {
@@ -18,7 +28,23 @@ const ProjectDetail: React.FC = () => {
     setSelectedIndex(0);
   }, [slug]);
 
-  if (!project) {
+  useEffect(() => {
+    if (!project || !caseStudy) return;
+
+    const prevTitle = document.title;
+    const descMeta = document.querySelector('meta[name="description"]');
+    const prevDesc = descMeta?.getAttribute('content') ?? SITE_META.description;
+
+    document.title = `${project.title} | Rohit Suryawanshi`;
+    descMeta?.setAttribute('content', caseStudy.metaDescription);
+
+    return () => {
+      document.title = prevTitle || SITE_META.title;
+      descMeta?.setAttribute('content', prevDesc);
+    };
+  }, [project, caseStudy]);
+
+  if (!project || !caseStudy) {
     return <NotFound />;
   }
 
@@ -26,6 +52,12 @@ const ProjectDetail: React.FC = () => {
     ? project.gallery
     : [{ src: project.image, caption: project.title }];
   const currentShot = gallery[selectedIndex] ?? gallery[0];
+
+  const csIndex = caseStudies.findIndex((cs) => cs.slug === caseStudy.slug);
+  const prevStudy = csIndex > 0 ? caseStudies[csIndex - 1] : null;
+  const nextStudy = csIndex >= 0 && csIndex < caseStudies.length - 1 ? caseStudies[csIndex + 1] : null;
+  const prevProject = prevStudy ? projects.find((p) => p.slug === prevStudy.slug) : null;
+  const nextProject = nextStudy ? projects.find((p) => p.slug === nextStudy.slug) : null;
 
   return (
     <div className="min-h-screen bg-background text-foreground selection:bg-purple-500/30 flex flex-col">
@@ -45,10 +77,11 @@ const ProjectDetail: React.FC = () => {
         </div>
       </header>
 
-      <main className="flex-1 max-w-6xl mx-auto w-full px-6 py-12">
-        <div className="mb-8">
-          <span className="inline-block px-3.5 py-1 mb-4 text-xs font-bold uppercase tracking-wider bg-purple-600/20 text-purple-300 border border-purple-500/30 rounded-full">
-            {project.category}
+      <main className="flex-1 max-w-6xl mx-auto w-full px-6 py-12 space-y-10">
+        {/* Header & Links */}
+        <section>
+          <span className="inline-block px-3.5 py-1 mb-4 text-xs font-bold uppercase tracking-wider bg-purple-600/15 text-purple-600 dark:text-purple-300 border border-purple-500/30 rounded-full">
+            {project.category} · Case Study
           </span>
           <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-foreground mb-4">
             {project.title}
@@ -57,6 +90,17 @@ const ProjectDetail: React.FC = () => {
             {project.oneLiner}
           </p>
 
+          <div className="flex flex-wrap gap-2 mt-5">
+            {project.stack.map((tech) => (
+              <span
+                key={tech}
+                className="text-xs font-mono px-2.5 py-1 bg-foreground/5 border border-border text-foreground/80 rounded-md"
+              >
+                {tech}
+              </span>
+            ))}
+          </div>
+
           <div className="flex flex-wrap items-center gap-4 mt-6">
             <a
               href={project.githubUrl}
@@ -64,7 +108,7 @@ const ProjectDetail: React.FC = () => {
               rel="noopener noreferrer"
               className="px-5 py-2.5 rounded-full bg-foreground text-background text-sm font-bold inline-flex items-center gap-2 hover:bg-purple-500 hover:text-white transition-all"
             >
-              <Github size={16} /> View on GitHub
+              <Github size={16} /> GitHub Repository
             </a>
             {project.liveUrl ? (
               <a
@@ -73,7 +117,7 @@ const ProjectDetail: React.FC = () => {
                 rel="noopener noreferrer"
                 className="px-5 py-2.5 rounded-full bg-purple-600 text-white text-sm font-bold inline-flex items-center gap-2 hover:bg-purple-500 transition-all"
               >
-                <ExternalLink size={16} /> Open Live Demo
+                <ExternalLink size={16} /> Live Demo
               </a>
             ) : (
               <span className="px-4 py-2 rounded-full bg-foreground/5 border border-border text-xs font-mono text-muted-foreground inline-flex items-center gap-2">
@@ -81,20 +125,20 @@ const ProjectDetail: React.FC = () => {
               </span>
             )}
           </div>
-        </div>
+        </section>
 
         {/* Screenshot Showcase */}
-        <GlassCard className="p-4 sm:p-6 mb-10" hover={false}>
+        <GlassCard className="p-4 sm:p-6" hover={false}>
           <div className="rounded-xl overflow-hidden bg-slate-950 border border-white/10">
             <img
               src={currentShot.src}
               alt={currentShot.caption}
               width={1280}
               height={720}
-              className="w-full max-h-[70vh] object-contain mx-auto"
+              className="w-full max-h-[68vh] object-contain mx-auto"
             />
           </div>
-          <p className="mt-3 text-xs sm:text-sm text-muted-foreground font-mono">
+          <p className="mt-3 text-xs sm:text-sm text-white/70 font-mono">
             {currentShot.caption}
           </p>
           {gallery.length > 1 && (
@@ -124,52 +168,138 @@ const ProjectDetail: React.FC = () => {
           )}
         </GlassCard>
 
-        {/* Details Grid */}
-        <div className="grid md:grid-cols-2 gap-6">
-          <GlassCard className="p-6" hover={false}>
-            <h2 className="text-lg font-bold text-white mb-4">Key Metrics</h2>
-            <div className="flex flex-wrap gap-2 mb-6">
-              {project.metrics.map((metric) => (
-                <span
-                  key={metric}
-                  className="text-xs font-mono px-3 py-1.5 bg-purple-500/10 border border-purple-500/25 text-purple-200 rounded-md"
-                >
-                  {metric}
-                </span>
-              ))}
+        {/* Optional Demo Video */}
+        {caseStudy.videoUrl && (
+          <section className="rounded-2xl border border-border bg-foreground/[0.02] p-6">
+            <h2 className="text-xl font-bold text-foreground mb-4">Demo Video</h2>
+            <div className="aspect-video w-full overflow-hidden rounded-xl border border-border bg-black">
+              <iframe
+                src={caseStudy.videoUrl}
+                title={`${project.title} demo video`}
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="w-full h-full"
+              />
             </div>
+          </section>
+        )}
 
-            {project.highlights && project.highlights.length > 0 && (
-              <>
-                <h3 className="text-sm font-bold uppercase tracking-wider text-white/70 mb-3">
-                  Engineering Highlights
-                </h3>
-                <ul className="space-y-2">
-                  {project.highlights.map((item) => (
-                    <li key={item} className="flex items-start gap-2 text-sm text-muted-foreground">
-                      <span className="mt-2 w-1.5 h-1.5 rounded-full bg-blue-400 shrink-0" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </GlassCard>
+        {/* Results Metric Cards */}
+        <section>
+          <h2 className="text-xl font-bold text-foreground mb-4">Results</h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {caseStudy.results.map((metric) => (
+              <GlassCard key={metric.label} className="p-5" hover={false}>
+                <div className="text-xs font-mono uppercase tracking-wider text-purple-300 mb-1">
+                  {metric.label}
+                </div>
+                <div className="text-2xl font-bold text-white">{metric.value}</div>
+                {metric.detail && (
+                  <p className="text-xs text-white/65 mt-1.5 leading-relaxed">{metric.detail}</p>
+                )}
+              </GlassCard>
+            ))}
+          </div>
+        </section>
 
-          <GlassCard className="p-6" hover={false}>
-            <h2 className="text-lg font-bold text-white mb-4">Tech Stack</h2>
-            <div className="flex flex-wrap gap-2">
-              {project.stack.map((tech) => (
-                <span
-                  key={tech}
-                  className="text-xs font-mono px-3 py-1.5 bg-white/5 border border-white/10 text-white/80 rounded-md"
-                >
-                  {tech}
-                </span>
+        {/* Problem */}
+        <section className="rounded-2xl border border-border bg-foreground/[0.02] p-6 sm:p-8">
+          <h2 className="text-xl font-bold text-foreground mb-3">Problem</h2>
+          <p className="text-muted-foreground leading-relaxed">{caseStudy.problem}</p>
+        </section>
+
+        {/* Approach & Architecture */}
+        <section className="rounded-2xl border border-border bg-foreground/[0.02] p-6 sm:p-8 space-y-6">
+          <div>
+            <h2 className="text-xl font-bold text-foreground mb-3">Approach / Architecture</h2>
+            <p className="text-muted-foreground leading-relaxed">{caseStudy.approachSummary}</p>
+          </div>
+          <ArchitectureDiagram
+            nodes={caseStudy.diagram.nodes}
+            edges={caseStudy.diagram.edges}
+          />
+        </section>
+
+        {/* Key Design Decisions */}
+        <section>
+          <h2 className="text-xl font-bold text-foreground mb-4">Key Design Decisions</h2>
+          <div className="grid md:grid-cols-2 gap-5">
+            {caseStudy.designDecisions.map((item, i) => (
+              <GlassCard key={item.decision} className="p-6" hover={false}>
+                <div className="text-xs font-mono text-purple-300 mb-2">
+                  Decision 0{i + 1}
+                </div>
+                <h3 className="text-base font-bold text-white mb-2">{item.decision}</h3>
+                <p className="text-sm text-white/75 leading-relaxed">
+                  <span className="font-semibold text-blue-300">Why: </span>
+                  {item.why}
+                </p>
+              </GlassCard>
+            ))}
+          </div>
+        </section>
+
+        {/* Limitations & What I'd Improve Next */}
+        <section className="grid md:grid-cols-2 gap-6">
+          <div className="rounded-2xl border border-border bg-foreground/[0.02] p-6">
+            <h2 className="text-lg font-bold text-foreground mb-3">Limitations</h2>
+            <ul className="space-y-2.5">
+              {caseStudy.limitations.map((item) => (
+                <li key={item} className="flex items-start gap-2.5 text-sm text-muted-foreground leading-relaxed">
+                  <span className="mt-2 w-1.5 h-1.5 rounded-full bg-purple-500 shrink-0" />
+                  <span>{item}</span>
+                </li>
               ))}
-            </div>
-          </GlassCard>
-        </div>
+            </ul>
+          </div>
+
+          <div className="rounded-2xl border border-border bg-foreground/[0.02] p-6">
+            <h2 className="text-lg font-bold text-foreground mb-3">What I&apos;d Improve Next</h2>
+            <ul className="space-y-2.5">
+              {caseStudy.improvements.map((item) => (
+                <li key={item} className="flex items-start gap-2.5 text-sm text-muted-foreground leading-relaxed">
+                  <span className="mt-2 w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* Previous / Next Navigation */}
+        <nav
+          aria-label="Case study navigation"
+          className="pt-6 border-t border-border flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4"
+        >
+          {prevProject ? (
+            <Link
+              to={`/projects/${prevProject.slug}`}
+              className="group flex items-center gap-3 px-5 py-3.5 rounded-xl border border-border bg-foreground/[0.03] hover:border-purple-500/50 transition-all"
+            >
+              <ArrowLeft size={18} className="text-purple-400 group-hover:-translate-x-0.5 transition-transform" />
+              <div>
+                <div className="text-[11px] font-mono uppercase text-muted-foreground">Previous</div>
+                <div className="text-sm font-bold text-foreground">{prevProject.title}</div>
+              </div>
+            </Link>
+          ) : (
+            <div />
+          )}
+
+          {nextProject && (
+            <Link
+              to={`/projects/${nextProject.slug}`}
+              className="group flex items-center justify-end gap-3 px-5 py-3.5 rounded-xl border border-border bg-foreground/[0.03] hover:border-purple-500/50 transition-all text-right"
+            >
+              <div>
+                <div className="text-[11px] font-mono uppercase text-muted-foreground">Next</div>
+                <div className="text-sm font-bold text-foreground">{nextProject.title}</div>
+              </div>
+              <ArrowRight size={18} className="text-purple-400 group-hover:translate-x-0.5 transition-transform" />
+            </Link>
+          )}
+        </nav>
       </main>
 
       <Footer />

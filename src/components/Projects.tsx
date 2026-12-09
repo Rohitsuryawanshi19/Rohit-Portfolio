@@ -16,6 +16,7 @@ import {
   FolderGit2,
 } from 'lucide-react';
 import { projects, type Project, type ProjectTrack } from '../data/projects';
+import { caseStudiesBySlug } from '../data/caseStudies';
 import { profile } from '../data/profile';
 
 type FilterTab = 'All' | ProjectTrack;
@@ -131,12 +132,14 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
           {/* Actions */}
           <div className="mt-auto pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-4">
-              <Link
-                to={`/projects/${project.slug}`}
-                className="inline-flex items-center gap-1 text-sm font-bold text-purple-300 hover:text-purple-200 transition-colors"
-              >
-                Case study <ArrowUpRight size={15} />
-              </Link>
+              {Boolean(caseStudiesBySlug[project.slug]) && (
+                <Link
+                  to={`/projects/${project.slug}`}
+                  className="inline-flex items-center gap-1 text-sm font-bold text-purple-300 hover:text-purple-200 transition-colors"
+                >
+                  Case study <ArrowUpRight size={15} />
+                </Link>
+              )}
               <a
                 href={project.githubUrl}
                 target="_blank"
