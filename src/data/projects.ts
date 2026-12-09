@@ -1,3 +1,8 @@
+export interface ProjectScreenshot {
+  src: string;
+  caption: string;
+}
+
 export interface Project {
   slug: string;
   title: string;
@@ -10,6 +15,7 @@ export interface Project {
   liveUrl: string | null;
   demoFallbackLabel?: string;
   image: string;
+  gallery?: ProjectScreenshot[];
   featured: boolean;
 }
 
@@ -35,6 +41,20 @@ export const projects: Project[] = [
     liveUrl: null,
     demoFallbackLabel: 'Demo video coming soon',
     image: '/projects/signsense.webp',
+    gallery: [
+      {
+        src: '/projects/signsense.webp',
+        caption: 'Live Workspace — Webcam MediaPipe landmarks, sentence builder & Top-5 votes',
+      },
+      {
+        src: '/projects/signsense-2.webp',
+        caption: 'Hand Sign Reference (A–Z, del, space) & ASLG-PC12 Sentence Playback',
+      },
+      {
+        src: '/projects/signsense-3.webp',
+        caption: 'Held-Out Validation Metrics — 66,571 samples, 99.1% accuracy, 6.19 ms latency',
+      },
+    ],
     featured: true,
   },
   {
@@ -55,9 +75,16 @@ export const projects: Project[] = [
       'Violations & fine management',
     ],
     githubUrl: 'https://github.com/Rohitsuryawanshi19/TraffIQ-Intelligent_Traffic_Management_System',
+    // TODO(rohit): attach TraffIQ recording / demo video URL when ready
     liveUrl: null,
     demoFallbackLabel: 'Demo video coming soon',
     image: '/projects/traffiq.webp',
+    gallery: [
+      {
+        src: '/projects/traffiq.webp',
+        caption: 'TRAFFIQ Control Node — 4-Lane Live Overview & Signal Timing Control Units',
+      },
+    ],
     featured: true,
   },
   {
@@ -80,6 +107,20 @@ export const projects: Project[] = [
     githubUrl: 'https://github.com/Rohitsuryawanshi19/Healthcare-Appointment-and-Follow-UP-Manager',
     liveUrl: 'https://frontend-pied-eight-29.vercel.app',
     image: '/projects/careflow.webp',
+    gallery: [
+      {
+        src: '/projects/careflow.webp',
+        caption: 'CareFlow Landing — Specialty search, 5-minute slot hold & Health Vault',
+      },
+      {
+        src: '/projects/careflow-2.webp',
+        caption: 'Patient Health & Care Dashboard — Consultations, medications & AI Lab Report Parser',
+      },
+      {
+        src: '/projects/careflow-3.webp',
+        caption: 'Authentication Portal — Google OAuth & role-based demo access',
+      },
+    ],
     featured: true,
   },
   {
@@ -102,6 +143,24 @@ export const projects: Project[] = [
     githubUrl: 'https://github.com/Rohitsuryawanshi19/EdTech-CRM-Inquiry-System',
     liveUrl: 'https://edtech-crm-inquiry-system-beta.vercel.app',
     image: '/projects/edtech-crm.webp',
+    gallery: [
+      {
+        src: '/projects/edtech-crm.webp',
+        caption: 'K12 EdTech CRM Landing — Admissions & Inquiry Desk',
+      },
+      {
+        src: '/projects/edtech-crm-2.webp',
+        caption: 'Programs Supported — Scholarships & Inter-School Concerts',
+      },
+      {
+        src: '/projects/edtech-crm-3.webp',
+        caption: 'Programs Supported — Curriculum Admissions & School Partnerships',
+      },
+      {
+        src: '/projects/edtech-crm-4.webp',
+        caption: 'Public Inquiry Intake Form — Categorized multi-stream submission',
+      },
+    ],
     featured: false,
   },
   {
@@ -121,6 +180,28 @@ export const projects: Project[] = [
     liveUrl: null,
     demoFallbackLabel: 'Live demo coming soon',
     image: '/projects/visionvogue.webp',
+    gallery: [
+      {
+        src: '/projects/visionvogue.webp',
+        caption: 'VisionVogue Storefront — Hero banner & Virtual Try-On entry',
+      },
+      {
+        src: '/projects/visionvogue-2.webp',
+        caption: 'Shop by Category & Curated Gender Collections',
+      },
+      {
+        src: '/projects/visionvogue-3.webp',
+        caption: 'VisionVogue Sanctuaries — Boutique store locator (Mumbai, Delhi, Bengaluru)',
+      },
+      {
+        src: '/projects/visionvogue-4.webp',
+        caption: 'Sunglasses Catalog — Dynamic filters & product grid',
+      },
+      {
+        src: '/projects/visionvogue-5.webp',
+        caption: 'Member Dashboard — Order history, tracking & Prescription Vault (Rx Card)',
+      },
+    ],
     featured: false,
   },
 ];
