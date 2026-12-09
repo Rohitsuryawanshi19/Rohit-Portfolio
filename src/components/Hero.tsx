@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Github, Linkedin, Mail, Twitter, ArrowRight, Download } from 'lucide-react';
+import { Github, Linkedin, Mail, Twitter, ArrowRight, Download, FolderGit2 } from 'lucide-react';
 import { profile, type SocialLink } from '../data/profile';
 
 const socialIconMap: Record<SocialLink['label'], React.ElementType> = {
@@ -17,26 +17,34 @@ const Hero = () => {
 
   useEffect(() => {
     const currentTitle = profile.roles[titleIndex];
-    const speed = isDeleting ? 50 : 100;
 
+    if (!isDeleting && displayText === currentTitle) {
+      const pauseTimeout = setTimeout(() => setIsDeleting(true), 1800);
+      return () => clearTimeout(pauseTimeout);
+    }
+
+    if (isDeleting && displayText === '') {
+      setIsDeleting(false);
+      setTitleIndex((prev) => (prev + 1) % profile.roles.length);
+      return;
+    }
+
+    const speed = isDeleting ? 45 : 90;
     const timeout = setTimeout(() => {
-      if (!isDeleting && displayText === currentTitle) {
-        setTimeout(() => setIsDeleting(true), 2000);
-      } else if (isDeleting && displayText === '') {
-        setIsDeleting(false);
-        setTitleIndex((prev) => (prev + 1) % profile.roles.length);
-      } else {
-        setDisplayText(
-          currentTitle.substring(0, isDeleting ? displayText.length - 1 : displayText.length + 1)
-        );
-      }
+      setDisplayText(
+        currentTitle.substring(0, isDeleting ? displayText.length - 1 : displayText.length + 1)
+      );
     }, speed);
 
     return () => clearTimeout(timeout);
   }, [displayText, isDeleting, titleIndex]);
 
+  const scrollToSection = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
-    <section id="home" className="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
+    <section id="home" className="relative min-h-screen flex items-center justify-center pt-20 pb-16 overflow-hidden">
       {/* Background Elements */}
       <div className="absolute inset-0 z-0">
         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-600/20 rounded-full blur-[120px] animate-pulse" />
@@ -50,49 +58,75 @@ const Hero = () => {
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
+            transition={{ duration: 0.6 }}
             className="flex-1 text-center lg:text-left"
           >
-            {profile.openToWork && (
-              <span className="inline-block px-4 py-1.5 mb-6 text-xs sm:text-sm font-medium tracking-wide text-purple-400 bg-purple-400/10 rounded-full border border-purple-400/20">
-                {profile.availability}
-              </span>
-            )}
-            <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tighter text-foreground mb-6">
+            <div className="inline-flex items-center gap-2.5 px-4 py-2 mb-6 text-xs sm:text-sm font-medium text-purple-300 bg-purple-500/10 rounded-full border border-purple-500/30 shadow-sm shadow-purple-500/10">
+              {profile.openToWork && <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse shrink-0" />}
+              <span>{profile.availability}</span>
+            </div>
+
+            <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tighter text-foreground mb-3">
               {profile.firstName}{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-500">
                 {profile.lastName}
               </span>
             </h1>
 
-            <div className="h-12 mb-8">
-              <p className="text-2xl md:text-3xl font-mono text-muted-foreground">
+            <p className="text-lg sm:text-xl font-semibold tracking-tight text-foreground/90 mb-2">
+              {profile.headline}
+            </p>
+
+            <div className="h-10 mb-6">
+              <p className="text-xl md:text-2xl font-mono text-muted-foreground">
                 {displayText}
                 <span className="animate-pulse">|</span>
               </p>
             </div>
 
-            <p className="max-w-2xl text-lg text-muted-foreground mb-10 leading-relaxed lg:mx-0 mx-auto">
+            <p className="max-w-2xl text-base sm:text-lg text-muted-foreground mb-6 leading-relaxed lg:mx-0 mx-auto">
               {profile.summary}
             </p>
 
-            <div className="flex flex-wrap justify-center lg:justify-start gap-4 mb-12">
+            {/* Proof Chips */}
+            <div className="flex flex-wrap justify-center lg:justify-start gap-2.5 mb-8">
+              {profile.highlights.map((item) => (
+                <span
+                  key={item}
+                  className="px-3.5 py-1.5 text-xs sm:text-sm font-mono bg-foreground/5 border border-border rounded-full text-foreground/85"
+                >
+                  {item}
+                </span>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap justify-center lg:justify-start gap-3 sm:gap-4 mb-10">
               <motion.a
                 href={profile.resumePath}
-                download="resume.pdf"
+                download={profile.resumeDownloadName}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className="px-8 py-4 bg-foreground text-background rounded-full font-bold flex items-center gap-2 hover:bg-purple-500 hover:text-white transition-all"
+                className="px-7 py-3.5 bg-foreground text-background rounded-full font-bold flex items-center gap-2 hover:bg-purple-500 hover:text-white transition-all"
               >
                 Download Resume <Download size={18} />
               </motion.a>
               <motion.button
+                type="button"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-                className="px-8 py-4 bg-foreground/5 text-foreground border border-border rounded-full font-bold flex items-center gap-2 hover:bg-foreground/10 transition-all"
+                onClick={() => scrollToSection('projects')}
+                className="px-7 py-3.5 bg-purple-500/15 text-foreground border border-purple-500/30 rounded-full font-bold flex items-center gap-2 hover:bg-purple-500/25 transition-all"
               >
-                Contact Me <ArrowRight size={18} />
+                View Projects <FolderGit2 size={18} />
+              </motion.button>
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={() => scrollToSection('contact')}
+                className="px-7 py-3.5 bg-foreground/5 text-foreground border border-border rounded-full font-bold flex items-center gap-2 hover:bg-foreground/10 transition-all"
+              >
+                Contact <ArrowRight size={18} />
               </motion.button>
             </div>
 
@@ -108,7 +142,7 @@ const Hero = () => {
                     aria-label={social.label}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.5 + i * 0.1 }}
+                    transition={{ delay: 0.3 + i * 0.08 }}
                     className="p-3 rounded-full bg-foreground/5 border border-border text-muted-foreground hover:text-foreground hover:border-purple-500/50 transition-all"
                   >
                     <Icon size={24} />
@@ -122,7 +156,7 @@ const Hero = () => {
           <motion.div
             initial={{ opacity: 0, x: 30, scale: 0.9 }}
             animate={{ opacity: 1, x: 0, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
+            transition={{ duration: 0.6, delay: 0.15 }}
             className="flex-shrink-0 lg:-ml-24 lg:mt-12"
           >
             <div className="relative">
@@ -164,7 +198,7 @@ const Hero = () => {
                 <motion.div
                   initial={{ opacity: 0, scale: 0 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 1, type: 'spring' }}
+                  transition={{ delay: 0.6, type: 'spring' }}
                   className="absolute -bottom-3 left-1/2 -translate-x-1/2 px-4 py-1.5 bg-background/80 backdrop-blur-md border border-border rounded-full flex items-center gap-2 shadow-lg"
                 >
                   <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
@@ -180,11 +214,11 @@ const Hero = () => {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 1.5 }}
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
+        transition={{ delay: 1 }}
+        className="absolute bottom-6 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-2"
       >
         <span className="text-xs uppercase tracking-widest text-muted-foreground">Scroll</span>
-        <div className="w-px h-12 bg-gradient-to-b from-purple-500 to-transparent" />
+        <div className="w-px h-10 bg-gradient-to-b from-purple-500 to-transparent" />
       </motion.div>
     </section>
   );

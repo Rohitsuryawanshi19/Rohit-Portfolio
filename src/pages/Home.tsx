@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import Navbar from '../components/Navbar';
 import Hero from '../components/Hero';
@@ -14,13 +14,34 @@ import Footer from '../components/Footer';
 import CustomCursor from '../components/CustomCursor';
 import LoadingScreen from '../components/LoadingScreen';
 
+const LOADING_SEEN_KEY = 'rohit_portfolio_intro_seen';
+
+function shouldShowIntro(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  try {
+    return sessionStorage.getItem(LOADING_SEEN_KEY) !== '1';
+  } catch {
+    return false;
+  }
+}
+
 export default function Home() {
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(shouldShowIntro);
+
+  const handleLoadingComplete = useCallback(() => {
+    try {
+      sessionStorage.setItem(LOADING_SEEN_KEY, '1');
+    } catch {
+      // ignore storage errors in restricted contexts
+    }
+    setIsLoading(false);
+  }, []);
 
   return (
     <div className="bg-background text-foreground selection:bg-purple-500/30">
       <AnimatePresence mode="wait">
-        {isLoading && <LoadingScreen onComplete={() => setIsLoading(false)} />}
+        {isLoading && <LoadingScreen onComplete={handleLoadingComplete} />}
       </AnimatePresence>
 
       {!isLoading && (
