@@ -51,6 +51,7 @@ npm run generate:og
 ├── src/
 │   ├── components/
 │   │   ├── ui/
+│   │   │   ├── ArchitectureDiagram.tsx
 │   │   │   ├── BrandLogo.tsx
 │   │   │   ├── GlassCard.tsx
 │   │   │   └── SectionHeading.tsx
@@ -73,6 +74,7 @@ npm run generate:og
 │   │   ├── ThemeContext.tsx
 │   │   └── useTheme.ts
 │   ├── data/
+│   │   ├── caseStudies.ts
 │   │   ├── certifications.ts
 │   │   ├── education.ts
 │   │   ├── experience.ts
