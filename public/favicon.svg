@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg-glow" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e1b4b" />
+      <stop offset="50%" stop-color="#09090b" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <linearGradient id="brand-grad" x1="120" y1="100" x2="400" y2="412" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#c084fc" />
+      <stop offset="50%" stop-color="#a855f7" />
+      <stop offset="100%" stop-color="#3b82f6" />
+    </linearGradient>
+    <linearGradient id="border-grad" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.7" />
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg-glow)" stroke="url(#border-grad)" stroke-width="12" />
+  <path
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    d="M 151 128 H 273 A 76 76 0 0 1 286 279 L 361 384 H 297 L 230 280 H 207 V 384 H 151 V 128 Z M 207 178 V 230 H 271 A 26 26 0 0 0 271 178 H 207 Z"
+    fill="url(#brand-grad)"
+  />
+</svg>

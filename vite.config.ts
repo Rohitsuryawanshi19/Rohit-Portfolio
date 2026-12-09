@@ -1,8 +1,16 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import { SITE_URL } from "./src/config/site.ts";
+
+const htmlSiteUrlPlugin = () => ({
+  name: "html-site-url",
+  transformIndexHtml(html: string) {
+    return html.replace(/%SITE_URL%/g, SITE_URL);
+  },
+});
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), htmlSiteUrlPlugin()],
   esbuild: {
     logOverride: {
       'ignored-directive': 'silent', 

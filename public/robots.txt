@@ -12,3 +12,5 @@ Allow: /
 
 User-agent: *
 Allow: /
+
+Sitemap: https://rohit-portfolio-sable.vercel.app/sitemap.xml
