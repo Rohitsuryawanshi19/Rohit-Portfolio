@@ -1,4 +1,5 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import Navbar from '../components/Navbar';
 import Hero from '../components/Hero';
@@ -28,6 +29,16 @@ function shouldShowIntro(): boolean {
 
 export default function Home() {
   const [isLoading, setIsLoading] = useState(shouldShowIntro);
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (isLoading || !hash) return;
+    const id = hash.slice(1);
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [isLoading, hash]);
 
   const handleLoadingComplete = useCallback(() => {
     try {

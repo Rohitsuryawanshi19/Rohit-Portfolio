@@ -6,6 +6,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
 import Home from './src/pages/Home.tsx';
+import ProjectDetail from './src/pages/ProjectDetail.tsx';
 import NotFound from './src/pages/NotFound.tsx';
 import { ThemeProvider } from './src/context/ThemeContext.tsx';
 import { useTheme } from './src/context/useTheme.ts';
@@ -19,6 +20,7 @@ const AppContent: React.FC = () => {
         <main className="min-h-screen font-sans bg-background transition-colors duration-300">
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/projects/:slug" element={<ProjectDetail />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           <ToastContainer

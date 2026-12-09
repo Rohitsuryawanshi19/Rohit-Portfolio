@@ -3,10 +3,13 @@ export interface ProjectScreenshot {
   caption: string;
 }
 
+export type ProjectTrack = 'AI-ML' | 'Full-Stack';
+
 export interface Project {
   slug: string;
   title: string;
   category: string;
+  track: ProjectTrack;
   oneLiner: string;
   stack: string[];
   metrics: string[];
@@ -24,6 +27,7 @@ export const projects: Project[] = [
     slug: 'signsense',
     title: 'SignSense Studio',
     category: 'Computer Vision / ML',
+    track: 'AI-ML',
     oneLiner:
       'Real-time Indian Sign Language & ASL gesture-to-speech workstation bridging hand-sign communication via webcam landmark inference and Windows SAPI speech synthesis.',
     stack: ['Python', 'OpenCV', 'MediaPipe', 'scikit-learn', 'Flask', 'React'],
@@ -61,6 +65,7 @@ export const projects: Project[] = [
     slug: 'traffiq',
     title: 'TraffIQ',
     category: 'AI Traffic Management',
+    track: 'AI-ML',
     oneLiner:
       'Replaces static fixed traffic timers with real-time congestion-aware signal control across 4-lane intersections using live vehicle detection and tracking.',
     stack: ['Python', 'FastAPI', 'React', 'YOLOv8', 'ByteTrack', 'PostgreSQL'],
@@ -91,6 +96,7 @@ export const projects: Project[] = [
     slug: 'careflow',
     title: 'CareFlow — Healthcare Appointment & Follow-Up Manager',
     category: 'Full-Stack Healthcare',
+    track: 'Full-Stack',
     oneLiner:
       'Eliminates double-booking and fragmented follow-ups with 5-minute slot holds, consent-gated medical records, and Socket.IO live clinic queues.',
     stack: ['React', 'Node.js', 'Express', 'MongoDB', 'Socket.IO', 'Tailwind CSS', 'Jest', 'Playwright'],
@@ -127,6 +133,7 @@ export const projects: Project[] = [
     slug: 'edtech-crm',
     title: 'EdTech CRM & Inquiry System',
     category: 'Full-Stack CRM',
+    track: 'Full-Stack',
     oneLiner:
       'Consolidates fragmented academic inquiries across 4 inbound streams into an admin-managed CRM pipeline with fast filtered search and CSV exports.',
     stack: ['React', 'Vite', 'Tailwind CSS', 'Node.js', 'Express', 'PostgreSQL'],
@@ -167,6 +174,7 @@ export const projects: Project[] = [
     slug: 'visionvogue',
     title: 'VisionVogue',
     category: 'Full-Stack E-Commerce',
+    track: 'Full-Stack',
     oneLiner:
       'Solves online eyewear fit uncertainty with an interactive AI Virtual Try-On experience, dynamic catalog filtering, and prescription management.',
     stack: ['Node.js', 'Express', 'EJS', 'Bootstrap 5', 'MongoDB', 'Mongoose'],

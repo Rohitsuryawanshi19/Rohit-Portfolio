@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import SectionHeading from './ui/SectionHeading';
 import GlassCard from './ui/GlassCard';
 import {
@@ -11,12 +12,184 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
+  ArrowUpRight,
+  FolderGit2,
 } from 'lucide-react';
-import { projects, type Project } from '../data/projects';
+import { projects, type Project, type ProjectTrack } from '../data/projects';
+import { profile } from '../data/profile';
+
+type FilterTab = 'All' | ProjectTrack;
+const FILTER_TABS: FilterTab[] = ['All', 'AI-ML', 'Full-Stack'];
+
+interface ProjectCardProps {
+  project: Project;
+  index: number;
+  compact?: boolean;
+  onOpenGallery: (project: Project) => void;
+}
+
+const ProjectCard: React.FC<ProjectCardProps> = ({
+  project,
+  index,
+  compact = false,
+  onOpenGallery,
+}) => {
+  const screenCount = project.gallery?.length ?? 1;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ delay: index * 0.06 }}
+    >
+      <GlassCard className="group h-full flex flex-col">
+        <button
+          type="button"
+          onClick={() => onOpenGallery(project)}
+          aria-label={`Preview ${project.title} screenshots`}
+          className={`relative w-full overflow-hidden bg-slate-950 text-left focus:outline-none ${
+            compact ? 'h-44' : 'h-56'
+          }`}
+        >
+          <img
+            src={project.image}
+            alt={`${project.title} preview screenshot`}
+            width={1280}
+            height={720}
+            loading="lazy"
+            className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+          <div className="absolute top-3 right-3 flex items-center gap-2">
+            {screenCount > 1 && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-mono bg-black/70 text-white/90 border border-white/20 rounded-full backdrop-blur-sm">
+                <Images size={11} /> {screenCount}
+              </span>
+            )}
+            {project.featured && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-purple-500/90 text-white rounded-full shadow">
+                <Sparkles size={10} /> Featured
+              </span>
+            )}
+          </div>
+          <div className="absolute bottom-3 left-4">
+            <span className="px-3 py-1 text-[11px] font-bold bg-purple-600/90 text-white rounded-full uppercase tracking-wider">
+              {project.category}
+            </span>
+          </div>
+        </button>
+
+        <div className={`${compact ? 'p-5' : 'p-7'} flex-grow flex flex-col`}>
+          <h3
+            className={`${
+              compact ? 'text-lg' : 'text-xl'
+            } font-bold text-white mb-2 group-hover:text-purple-300 transition-colors`}
+          >
+            {project.title}
+          </h3>
+          <p className="text-muted-foreground text-sm mb-4 leading-relaxed">
+            {project.oneLiner}
+          </p>
+
+          {/* Metrics */}
+          <div className="flex flex-wrap gap-1.5 mb-4">
+            {project.metrics.map((metric) => (
+              <span
+                key={metric}
+                className="text-[11px] font-mono px-2.5 py-1 bg-purple-500/10 border border-purple-500/25 text-purple-200 rounded-md"
+              >
+                {metric}
+              </span>
+            ))}
+          </div>
+
+          {/* Highlights on featured cards */}
+          {!compact && project.highlights && project.highlights.length > 0 && (
+            <ul className="space-y-1.5 mb-4">
+              {project.highlights.map((item) => (
+                <li key={item} className="flex items-start gap-2 text-xs text-white/75">
+                  <span className="mt-1.5 w-1 h-1 rounded-full bg-blue-400 shrink-0" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {/* Stack */}
+          <div className="flex flex-wrap gap-1.5 mb-5">
+            {project.stack.map((tech) => (
+              <span
+                key={tech}
+                className="text-[10px] font-mono px-2 py-0.5 bg-white/5 border border-white/10 text-white/65 rounded"
+              >
+                {tech}
+              </span>
+            ))}
+          </div>
+
+          {/* Actions */}
+          <div className="mt-auto pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-4">
+              <Link
+                to={`/projects/${project.slug}`}
+                className="inline-flex items-center gap-1 text-sm font-bold text-purple-300 hover:text-purple-200 transition-colors"
+              >
+                Case study <ArrowUpRight size={15} />
+              </Link>
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-white hover:text-purple-400 transition-colors"
+              >
+                <Github size={16} /> GitHub
+              </a>
+            </div>
+
+            {project.liveUrl ? (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-blue-300 hover:text-blue-200 transition-colors"
+              >
+                <ExternalLink size={15} /> Live
+              </a>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 text-xs font-mono text-white/50">
+                <Clock size={13} /> {project.demoFallbackLabel ?? 'Live demo coming soon'}
+              </span>
+            )}
+          </div>
+        </div>
+      </GlassCard>
+    </motion.div>
+  );
+};
 
 const Projects = () => {
+  const [activeTab, setActiveTab] = useState<FilterTab>('All');
+  const [publicRepos, setPublicRepos] = useState<number | null>(null);
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [slideIndex, setSlideIndex] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('https://api.github.com/users/Rohitsuryawanshi19', {
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && typeof data.public_repos === 'number') {
+          setPublicRepos(data.public_repos);
+        }
+      })
+      .catch(() => {
+        // Silently hide GitHub stats strip on network or rate-limit errors
+      });
+    return () => controller.abort();
+  }, []);
 
   const activeGallery = activeProject?.gallery?.length
     ? activeProject.gallery
@@ -39,6 +212,11 @@ const Projects = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeProject, activeGallery.length]);
 
+  const filtered =
+    activeTab === 'All' ? projects : projects.filter((p) => p.track === activeTab);
+  const featuredProjects = filtered.filter((p) => p.featured);
+  const otherProjects = filtered.filter((p) => !p.featured);
+
   const openGallery = (project: Project) => {
     setActiveProject(project);
     setSlideIndex(0);
@@ -52,137 +230,79 @@ const Projects = () => {
           subtitle="Production-focused systems across computer vision, real-time ML, and full-stack web engineering."
         />
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {projects.map((project, i) => {
-            const screenCount = project.gallery?.length ?? 1;
-            return (
-              <motion.div
-                key={project.slug}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.08 }}
-              >
-                <GlassCard className="group h-full flex flex-col">
-                  <button
-                    type="button"
-                    onClick={() => openGallery(project)}
-                    aria-label={`Inspect ${project.title} screenshots`}
-                    className="relative h-52 w-full overflow-hidden bg-slate-950 text-left focus:outline-none"
-                  >
-                    <img
-                      src={project.image}
-                      alt={project.title}
-                      loading="lazy"
-                      className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
-                    <div className="absolute top-4 right-4 flex items-center gap-2">
-                      {screenCount > 1 && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-mono bg-black/70 text-white/90 border border-white/20 rounded-full backdrop-blur-sm">
-                          <Images size={11} /> {screenCount}
-                        </span>
-                      )}
-                      {project.featured && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-purple-500/90 text-white rounded-full shadow">
-                          <Sparkles size={10} /> Featured
-                        </span>
-                      )}
-                    </div>
-                    <div className="absolute bottom-4 left-4">
-                      <span className="px-3 py-1 text-[11px] font-bold bg-purple-600/90 text-white rounded-full uppercase tracking-wider">
-                        {project.category}
-                      </span>
-                    </div>
-                  </button>
+        {/* Filter Tabs & Optional GitHub Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
+          <div
+            role="tablist"
+            aria-label="Filter projects by category"
+            className="inline-flex items-center gap-1.5 p-1 rounded-full bg-foreground/5 border border-border"
+          >
+            {FILTER_TABS.map((tab) => {
+              const active = activeTab === tab;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveTab(tab)}
+                  className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all ${
+                    active
+                      ? 'bg-gradient-to-r from-purple-600 to-blue-600 text-white shadow'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {tab}
+                </button>
+              );
+            })}
+          </div>
 
-                  <div className="p-7 flex-grow flex flex-col">
-                    <h3 className="text-xl font-bold text-white mb-2.5 group-hover:text-purple-300 transition-colors">
-                      {project.title}
-                    </h3>
-                    <p className="text-muted-foreground text-sm mb-4 leading-relaxed">
-                      {project.oneLiner}
-                    </p>
-
-                    {/* Key Metrics */}
-                    <div className="flex flex-wrap gap-1.5 mb-4">
-                      {project.metrics.map((metric) => (
-                        <span
-                          key={metric}
-                          className="text-[11px] font-mono px-2.5 py-1 bg-purple-500/10 border border-purple-500/25 text-purple-200 rounded-md"
-                        >
-                          {metric}
-                        </span>
-                      ))}
-                    </div>
-
-                    {/* Highlights */}
-                    {project.highlights && project.highlights.length > 0 && (
-                      <ul className="space-y-1.5 mb-5">
-                        {project.highlights.map((item) => (
-                          <li key={item} className="flex items-start gap-2 text-xs text-white/75">
-                            <span className="mt-1.5 w-1 h-1 rounded-full bg-blue-400 shrink-0" />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-
-                    {/* Tech Stack */}
-                    <div className="flex flex-wrap gap-1.5 mb-6">
-                      {project.stack.map((tech) => (
-                        <span
-                          key={tech}
-                          className="text-[10px] font-mono px-2 py-0.5 bg-white/5 border border-white/10 text-white/65 rounded"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-
-                    {/* Actions */}
-                    <div className="mt-auto pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-4">
-                        <a
-                          href={project.githubUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-sm font-bold text-white hover:text-purple-400 transition-colors"
-                        >
-                          <Github size={16} /> Code
-                        </a>
-                        {screenCount > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => openGallery(project)}
-                            className="inline-flex items-center gap-1.5 text-xs font-mono text-white/70 hover:text-purple-300 transition-colors"
-                          >
-                            <Images size={14} /> Screens ({screenCount})
-                          </button>
-                        )}
-                      </div>
-
-                      {project.liveUrl ? (
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-sm font-bold text-purple-300 hover:text-purple-200 transition-colors"
-                        >
-                          <ExternalLink size={16} /> Live Demo
-                        </a>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-mono text-white/50">
-                          <Clock size={13} /> {project.demoFallbackLabel ?? 'Live demo coming soon'}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </GlassCard>
-              </motion.div>
-            );
-          })}
+          {publicRepos !== null && (
+            <a
+              href={profile.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-foreground/5 border border-border text-xs font-mono text-muted-foreground hover:text-foreground hover:border-purple-500/40 transition-colors"
+            >
+              <FolderGit2 size={14} className="text-purple-400" />
+              <span>GitHub: {publicRepos} public repositories</span>
+            </a>
+          )}
         </div>
+
+        {/* Featured Large Cards */}
+        {featuredProjects.length > 0 && (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {featuredProjects.map((project, i) => (
+              <ProjectCard
+                key={project.slug}
+                project={project}
+                index={i}
+                onOpenGallery={openGallery}
+              />
+            ))}
+          </div>
+        )}
+
+        {/* Secondary Compact Cards */}
+        {otherProjects.length > 0 && (
+          <div
+            className={`grid md:grid-cols-2 gap-6 ${
+              featuredProjects.length > 0 ? 'mt-8' : ''
+            }`}
+          >
+            {otherProjects.map((project, i) => (
+              <ProjectCard
+                key={project.slug}
+                project={project}
+                index={i}
+                compact
+                onOpenGallery={openGallery}
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Screenshot Lightbox */}
@@ -255,7 +375,13 @@ const Projects = () => {
                         : 'border-transparent opacity-50 hover:opacity-80'
                     }`}
                   >
-                    <img src={shot.src} alt={shot.caption} className="w-24 h-14 object-cover object-top" />
+                    <img
+                      src={shot.src}
+                      alt={shot.caption}
+                      width={96}
+                      height={56}
+                      className="w-24 h-14 object-cover object-top"
+                    />
                   </button>
                 ))}
               </div>
