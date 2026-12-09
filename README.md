@@ -38,6 +38,7 @@ npm run generate:og
 ```text
 .
 ├── public/
+│   ├── projects/              # Project screenshots (<slug>.webp, 1280x720)
 │   ├── apple-touch-icon.png   # Generated 180x180 touch icon
 │   ├── favicon.svg            # Gradient 'R' monogram favicon
 │   ├── og-image.png           # Generated 1200x630 Open Graph banner
@@ -81,7 +82,8 @@ npm run generate:og
 │   │   └── skills.ts
 │   └── pages/
 │       ├── Home.tsx
-│       └── NotFound.tsx
+│       ├── NotFound.tsx
+│       └── ProjectDetail.tsx
 ├── App.tsx
 ├── index.html
 ├── index.tsx
@@ -94,6 +96,7 @@ npm run generate:og
 
 - **Site URL & SEO Metadata:** Update `SITE_URL` and `SITE_META` in `src/config/site.ts` (and keep `public/robots.txt` & `public/sitemap.xml` in sync if you switch to a custom domain).
 - **Portfolio Content (`src/data/`):** Edit `profile.ts`, `skills.ts`, `experience.ts`, `education.ts`, `leadership.ts`, `certifications.ts`, and `projects.ts` inside `src/data/`.
+- **Project Screenshots (`public/projects/`):** Replace or update any `<slug>.webp` (recommended `1280x720` WebP) in `public/projects/` (for example, when adding a new TraffIQ capture) and list gallery items in `src/data/projects.ts`.
 - **OG Card & Icons:** Edit `public/favicon.svg` or `scripts/generate-og.mjs`, then run `npm run generate:og`.
 
 ## License
