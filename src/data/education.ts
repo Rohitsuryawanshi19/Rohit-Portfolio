@@ -10,8 +10,7 @@ export interface EducationItem {
 export const educationData: EducationItem[] = [
   {
     degree: 'B.Tech in Computer Science Engineering',
-    // TODO(rohit): confirm VIT campus (Bhopal or Vellore)
-    institution: 'VIT (Vellore Institute of Technology)',
+    institution: 'Vellore Institute of Technology, Bhopal',
     duration: 'Sep 2023 – May 2027 (Expected)',
     status: 'Final Year',
     grade: 'CGPA: 8.61',
