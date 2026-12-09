@@ -1,4 +1,5 @@
 import React from 'react';
+import { profile } from '../../data/profile';
 
 interface BrandLogoProps {
   size?: 'sm' | 'md';
@@ -35,7 +36,7 @@ const BrandLogo: React.FC<BrandLogoProps> = ({ size = 'md' }) => {
         </svg>
       </span>
       <span className={`${textSize} font-bold tracking-tight text-foreground`}>
-        Rohit S.
+        {profile.brandShort}
       </span>
     </span>
   );

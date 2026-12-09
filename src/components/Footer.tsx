@@ -1,6 +1,7 @@
 import React from 'react';
 import { Github, Linkedin, Twitter, ArrowUp } from 'lucide-react';
 import BrandLogo from './ui/BrandLogo';
+import { profile } from '../data/profile';
 
 const Footer = () => {
   const scrollToTop = () => {
@@ -16,17 +17,17 @@ const Footer = () => {
           </a>
 
           <p className="text-muted-foreground text-sm text-center">
-            © {new Date().getFullYear()} Rohit Suryawanshi. Built with precision and intelligence.
+            © {new Date().getFullYear()} {profile.name}. Built with precision and intelligence.
           </p>
 
           <div className="flex items-center gap-4">
             {[
-              { icon: Github, href: "https://github.com/Rohitsuryawanshi19", label: "GitHub" },
-              { icon: Linkedin, href: "https://www.linkedin.com/in/rohit-suryawanshi-54147228a/", label: "LinkedIn" },
-              { icon: Twitter, href: "https://x.com/Rohitttt_05", label: "X (Twitter)" }
-            ].map((social, i) => (
+              { icon: Github, href: profile.github, label: 'GitHub' },
+              { icon: Linkedin, href: profile.linkedin, label: 'LinkedIn' },
+              { icon: Twitter, href: profile.x, label: 'X (Twitter)' },
+            ].map((social) => (
               <a
-                key={i}
+                key={social.label}
                 href={social.href}
                 target="_blank"
                 rel="noopener noreferrer"

@@ -2,16 +2,17 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import SectionHeading from './ui/SectionHeading';
 import GlassCard from './ui/GlassCard';
-import { Brain, Code, Sparkles, Cpu } from 'lucide-react';
+import { Brain, Layers, Server, Cpu } from 'lucide-react';
+import { profile } from '../data/profile';
+
+const highlights = [
+  { icon: Layers, title: 'Full-Stack Engineering', desc: 'Building responsive React frontends backed by Node.js, Express, Flask, and FastAPI.' },
+  { icon: Brain, title: 'Applied AI & ML', desc: 'Training and evaluating sequence, classification, and neural architectures with TensorFlow and scikit-learn.' },
+  { icon: Cpu, title: 'Computer Vision', desc: 'Developing real-time gesture and object pipelines with OpenCV, MediaPipe, and YOLOv8.' },
+  { icon: Server, title: 'APIs & Data Systems', desc: 'Designing REST APIs and schemas across PostgreSQL and MongoDB.' },
+];
 
 const About = () => {
-  const highlights = [
-    { icon: Brain, title: "Deep Learning", desc: "Architecting neural networks for complex pattern recognition." },
-    { icon: Code, title: "Problem Solving", desc: "Translating theoretical research into production-ready code." },
-    { icon: Sparkles, title: "Artificial Intelligence", desc: "Developing autonomous systems and generative models." },
-    { icon: Cpu, title: "Computer Vision", desc: "Real-time object detection and spatial analysis." }
-  ];
-
   return (
     <section id="about" className="py-24 bg-background">
       <div className="container mx-auto px-6">
@@ -21,32 +22,21 @@ const About = () => {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
           >
-            <SectionHeading 
-              title="About Me" 
-              subtitle="Bridging the gap between human intuition and machine intelligence."
+            <SectionHeading
+              title="About Me"
+              subtitle={profile.headline}
             />
             <div className="space-y-6 text-muted-foreground text-lg leading-relaxed">
-              <p>
-                I am a dedicated AI Engineer with a profound passion for Deep Learning, Machine Learning, and Computer Vision. 
-                Currently pursuing my B.Tech at VIT Bhopal University, I focus on building real-world AI applications that solve 
-                tangible problems.
-              </p>
-              <p>
-                My journey in technology is driven by a relentless curiosity to understand how machines can perceive and interact 
-                with the world. From developing real-time sign language converters to sophisticated fake news detectors, 
-                I thrive on the challenge of turning complex data into actionable insights.
-              </p>
-              <p>
-                I believe in the power of research-driven development and am constantly exploring the frontiers of Generative AI 
-                and Transformer models to push the boundaries of what's possible.
-              </p>
+              {profile.aboutParagraphs.map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
             </div>
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {highlights.map((item, i) => (
               <motion.div
-                key={i}
+                key={item.title}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
