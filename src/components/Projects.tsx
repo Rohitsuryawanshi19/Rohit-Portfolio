@@ -85,7 +85,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
           <h3
             className={`${
               compact ? 'text-lg' : 'text-xl'
-            } font-bold text-white mb-2 group-hover:text-purple-300 transition-colors`}
+            } font-bold text-card-foreground mb-2 group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors`}
           >
             {project.title}
           </h3>
@@ -98,7 +98,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
             {project.metrics.map((metric) => (
               <span
                 key={metric}
-                className="text-[11px] font-mono px-2.5 py-1 bg-purple-500/10 border border-purple-500/25 text-purple-200 rounded-md"
+                className="text-[11px] font-mono px-2.5 py-1 bg-purple-500/10 border border-purple-500/25 text-purple-700 dark:text-purple-200 rounded-md"
               >
                 {metric}
               </span>
@@ -109,8 +109,8 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
           {!compact && project.highlights && project.highlights.length > 0 && (
             <ul className="space-y-1.5 mb-4">
               {project.highlights.map((item) => (
-                <li key={item} className="flex items-start gap-2 text-xs text-white/75">
-                  <span className="mt-1.5 w-1 h-1 rounded-full bg-blue-400 shrink-0" />
+                <li key={item} className="flex items-start gap-2 text-xs text-muted-foreground">
+                  <span className="mt-1.5 w-1 h-1 rounded-full bg-blue-600 dark:bg-blue-400 shrink-0" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -122,7 +122,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
             {project.stack.map((tech) => (
               <span
                 key={tech}
-                className="text-[10px] font-mono px-2 py-0.5 bg-white/5 border border-white/10 text-white/65 rounded"
+                className="text-[10px] font-mono px-2 py-0.5 bg-muted/80 border border-border text-card-foreground/80 rounded"
               >
                 {tech}
               </span>
@@ -130,12 +130,12 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
           </div>
 
           {/* Actions */}
-          <div className="mt-auto pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <div className="mt-auto pt-4 border-t border-border flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-4">
               {Boolean(caseStudiesBySlug[project.slug]) && (
                 <Link
                   to={`/projects/${project.slug}`}
-                  className="inline-flex items-center gap-1 text-sm font-bold text-purple-300 hover:text-purple-200 transition-colors"
+                  className="inline-flex items-center gap-1 text-sm font-bold text-purple-700 dark:text-purple-300 hover:text-purple-600 dark:hover:text-purple-200 transition-colors"
                 >
                   Case study <ArrowUpRight size={15} />
                 </Link>
@@ -144,7 +144,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm font-bold text-white hover:text-purple-400 transition-colors"
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-card-foreground hover:text-purple-600 dark:hover:text-purple-300 transition-colors"
               >
                 <Github size={16} /> GitHub
               </a>
@@ -155,12 +155,12 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm font-bold text-blue-300 hover:text-blue-200 transition-colors"
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-blue-700 dark:text-blue-300 hover:text-blue-600 dark:hover:text-blue-200 transition-colors"
               >
                 <ExternalLink size={15} /> Live
               </a>
             ) : (
-              <span className="inline-flex items-center gap-1.5 text-xs font-mono text-white/50">
+              <span className="inline-flex items-center gap-1.5 text-xs font-mono text-muted-foreground">
                 <Clock size={13} /> {project.demoFallbackLabel ?? 'Live demo coming soon'}
               </span>
             )}
@@ -321,7 +321,7 @@ const Projects = () => {
             <div className="flex items-center justify-between gap-4 mb-4">
               <div>
                 <h4 className="text-lg font-bold text-white">{activeProject.title}</h4>
-                <p className="text-xs sm:text-sm text-muted-foreground">
+                <p className="text-xs sm:text-sm text-slate-300">
                   {activeGallery[slideIndex]?.caption}
                 </p>
               </div>

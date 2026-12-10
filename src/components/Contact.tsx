@@ -183,7 +183,7 @@ const Contact: React.FC = () => {
   const isFormDisabled = !isFormConfigured || isSubmitting || cooldownSeconds > 0;
 
   return (
-    <section id="contact" className="py-24 bg-background">
+    <section id="contact" className="py-24 bg-muted/40 dark:bg-muted/20">
       <div className="container mx-auto px-6">
         <SectionHeading
           title="Let's build something together"
@@ -200,16 +200,16 @@ const Contact: React.FC = () => {
             >
               <GlassCard className="p-6 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-4 min-w-0">
-                  <div className="p-3 bg-purple-500/10 rounded-xl shrink-0">
-                    <Mail className="text-purple-500" size={22} />
+                  <div className="p-3 bg-purple-500/10 border border-purple-500/20 rounded-xl shrink-0">
+                    <Mail className="text-purple-600 dark:text-purple-400" size={22} />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-white/60 uppercase tracking-widest">
+                    <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
                       Email
                     </p>
                     <a
                       href={`mailto:${profile.email}`}
-                      className="text-white font-medium truncate block hover:text-purple-400 transition-colors"
+                      className="text-card-foreground font-medium truncate block hover:text-purple-700 dark:hover:text-purple-300 transition-colors"
                     >
                       {profile.email}
                     </a>
@@ -220,11 +220,11 @@ const Contact: React.FC = () => {
                   onClick={handleCopyEmail}
                   aria-label="Copy email address"
                   title="Copy email address"
-                  className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium text-white transition-colors"
+                  className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-muted hover:bg-muted/80 border border-border text-xs font-medium text-card-foreground transition-colors"
                 >
                   {copiedEmail ? (
                     <>
-                      <Check size={14} className="text-emerald-400" />
+                      <Check size={14} className="text-emerald-600 dark:text-emerald-400" />
                       <span>Copied</span>
                     </>
                   ) : (
@@ -250,14 +250,14 @@ const Contact: React.FC = () => {
                 className="block"
               >
                 <GlassCard className="p-6 flex items-center gap-4">
-                  <div className="p-3 bg-purple-500/10 rounded-xl shrink-0">
-                    <Linkedin className="text-purple-500" size={22} />
+                  <div className="p-3 bg-purple-500/10 border border-purple-500/20 rounded-xl shrink-0">
+                    <Linkedin className="text-purple-600 dark:text-purple-400" size={22} />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-white/60 uppercase tracking-widest">
+                    <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
                       LinkedIn
                     </p>
-                    <p className="text-white font-medium truncate">
+                    <p className="text-card-foreground font-medium truncate">
                       Connect on LinkedIn
                     </p>
                   </div>
@@ -278,14 +278,14 @@ const Contact: React.FC = () => {
                 className="block"
               >
                 <GlassCard className="p-6 flex items-center gap-4">
-                  <div className="p-3 bg-purple-500/10 rounded-xl shrink-0">
-                    <Github className="text-purple-500" size={22} />
+                  <div className="p-3 bg-purple-500/10 border border-purple-500/20 rounded-xl shrink-0">
+                    <Github className="text-purple-600 dark:text-purple-400" size={22} />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-white/60 uppercase tracking-widest">
+                    <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
                       GitHub
                     </p>
-                    <p className="text-white font-medium truncate">
+                    <p className="text-card-foreground font-medium truncate">
                       github.com/Rohitsuryawanshi19
                     </p>
                   </div>
@@ -300,14 +300,14 @@ const Contact: React.FC = () => {
               transition={{ delay: 0.24 }}
             >
               <GlassCard className="p-6 flex items-center gap-4" hover={false}>
-                <div className="p-3 bg-blue-500/10 rounded-xl shrink-0">
-                  <MapPin className="text-blue-400" size={22} />
+                <div className="p-3 bg-blue-500/10 border border-blue-500/20 rounded-xl shrink-0">
+                  <MapPin className="text-blue-700 dark:text-blue-400" size={22} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-white/60 uppercase tracking-widest">
+                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
                     Location
                   </p>
-                  <p className="text-white font-medium truncate">
+                  <p className="text-card-foreground font-medium truncate">
                     {profile.location}
                   </p>
                 </div>
@@ -323,8 +323,8 @@ const Contact: React.FC = () => {
           >
             <GlassCard className="p-8" hover={false}>
               {!isFormConfigured && (
-                <div className="mb-6 p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                  <p className="text-sm text-amber-200">
+                <div className="mb-6 p-4 rounded-xl border border-amber-500/35 bg-amber-500/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <p className="text-sm text-amber-800 dark:text-amber-200">
                     Contact form endpoint is not configured yet. Please reach out via email directly.
                   </p>
                   <a
@@ -357,7 +357,7 @@ const Contact: React.FC = () => {
                 <div className="space-y-2">
                   <label
                     htmlFor="contact-name"
-                    className="text-sm font-medium text-white/75 ml-1 block"
+                    className="text-sm font-medium text-card-foreground ml-1 block"
                   >
                     Full Name
                   </label>
@@ -368,14 +368,14 @@ const Contact: React.FC = () => {
                     disabled={!isFormConfigured || isSubmitting}
                     aria-invalid={errors.name ? 'true' : 'false'}
                     aria-describedby={errors.name ? 'contact-name-error' : undefined}
-                    className="w-full bg-white/5 border border-white/15 rounded-xl px-4 py-3 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full bg-background/80 border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                     {...register('name')}
                   />
                   {errors.name && (
                     <p
                       id="contact-name-error"
                       role="alert"
-                      className="text-xs text-red-400 ml-1"
+                      className="text-xs text-red-600 dark:text-red-400 ml-1"
                     >
                       {errors.name.message}
                     </p>
@@ -385,7 +385,7 @@ const Contact: React.FC = () => {
                 <div className="space-y-2">
                   <label
                     htmlFor="contact-email"
-                    className="text-sm font-medium text-white/75 ml-1 block"
+                    className="text-sm font-medium text-card-foreground ml-1 block"
                   >
                     Email Address
                   </label>
@@ -396,14 +396,14 @@ const Contact: React.FC = () => {
                     disabled={!isFormConfigured || isSubmitting}
                     aria-invalid={errors.email ? 'true' : 'false'}
                     aria-describedby={errors.email ? 'contact-email-error' : undefined}
-                    className="w-full bg-white/5 border border-white/15 rounded-xl px-4 py-3 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full bg-background/80 border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                     {...register('email')}
                   />
                   {errors.email && (
                     <p
                       id="contact-email-error"
                       role="alert"
-                      className="text-xs text-red-400 ml-1"
+                      className="text-xs text-red-600 dark:text-red-400 ml-1"
                     >
                       {errors.email.message}
                     </p>
@@ -414,11 +414,11 @@ const Contact: React.FC = () => {
                   <div className="flex items-center justify-between px-1">
                     <label
                       htmlFor="contact-message"
-                      className="text-sm font-medium text-white/75"
+                      className="text-sm font-medium text-card-foreground"
                     >
                       Message
                     </label>
-                    <span className="text-xs font-mono text-white/50">
+                    <span className="text-xs font-mono text-muted-foreground">
                       {messageValue.length}/1000
                     </span>
                   </div>
@@ -431,14 +431,14 @@ const Contact: React.FC = () => {
                     aria-describedby={
                       errors.message ? 'contact-message-error' : undefined
                     }
-                    className="w-full bg-white/5 border border-white/15 rounded-xl px-4 py-3 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all resize-none disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full bg-background/80 border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all resize-none disabled:opacity-50 disabled:cursor-not-allowed"
                     {...register('message')}
                   />
                   {errors.message && (
                     <p
                       id="contact-message-error"
                       role="alert"
-                      className="text-xs text-red-400 ml-1"
+                      className="text-xs text-red-600 dark:text-red-400 ml-1"
                     >
                       {errors.message.message}
                     </p>

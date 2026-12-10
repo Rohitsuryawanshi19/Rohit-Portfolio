@@ -69,7 +69,7 @@ const LoadingScreen = ({ onComplete }: { onComplete: () => void }) => {
           />
         </div>
 
-        <div className="mt-4 font-mono text-xs text-muted-foreground tracking-widest uppercase">
+        <div className="mt-4 font-mono text-xs text-zinc-400 tracking-widest uppercase">
           Loading Portfolio... {progress}%
         </div>
       </div>

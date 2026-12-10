@@ -40,7 +40,7 @@ const Footer = () => {
             <button
               onClick={scrollToTop}
               aria-label="Scroll to top"
-              className="p-2 rounded-full bg-purple-500 text-white hover:bg-purple-600 transition-all shadow-lg shadow-purple-500/20"
+              className="p-2 rounded-full bg-purple-600 text-white hover:bg-purple-700 transition-all shadow-lg shadow-purple-500/20"
             >
               <ArrowUp size={20} />
             </button>

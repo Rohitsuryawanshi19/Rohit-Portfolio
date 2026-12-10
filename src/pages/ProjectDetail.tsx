@@ -80,7 +80,7 @@ const ProjectDetail: React.FC = () => {
       <main className="flex-1 max-w-6xl mx-auto w-full px-6 py-12 space-y-10">
         {/* Header & Links */}
         <section>
-          <span className="inline-block px-3.5 py-1 mb-4 text-xs font-bold uppercase tracking-wider bg-purple-600/15 text-purple-600 dark:text-purple-300 border border-purple-500/30 rounded-full">
+          <span className="inline-block px-3.5 py-1 mb-4 text-xs font-bold uppercase tracking-wider bg-purple-600/10 text-purple-700 dark:text-purple-300 border border-purple-500/30 rounded-full">
             {project.category} · Case Study
           </span>
           <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-foreground mb-4">
@@ -129,7 +129,7 @@ const ProjectDetail: React.FC = () => {
 
         {/* Screenshot Showcase */}
         <GlassCard className="p-4 sm:p-6" hover={false}>
-          <div className="rounded-xl overflow-hidden bg-slate-950 border border-white/10">
+          <div className="rounded-xl overflow-hidden bg-slate-950 border border-border">
             <img
               src={currentShot.src}
               alt={currentShot.caption}
@@ -138,7 +138,7 @@ const ProjectDetail: React.FC = () => {
               className="w-full max-h-[68vh] object-contain mx-auto"
             />
           </div>
-          <p className="mt-3 text-xs sm:text-sm text-white/70 font-mono">
+          <p className="mt-3 text-xs sm:text-sm text-muted-foreground font-mono">
             {currentShot.caption}
           </p>
           {gallery.length > 1 && (
@@ -191,12 +191,12 @@ const ProjectDetail: React.FC = () => {
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {caseStudy.results.map((metric) => (
               <GlassCard key={metric.label} className="p-5" hover={false}>
-                <div className="text-xs font-mono uppercase tracking-wider text-purple-300 mb-1">
+                <div className="text-xs font-mono uppercase tracking-wider text-purple-700 dark:text-purple-300 mb-1">
                   {metric.label}
                 </div>
-                <div className="text-2xl font-bold text-white">{metric.value}</div>
+                <div className="text-2xl font-bold text-card-foreground">{metric.value}</div>
                 {metric.detail && (
-                  <p className="text-xs text-white/65 mt-1.5 leading-relaxed">{metric.detail}</p>
+                  <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">{metric.detail}</p>
                 )}
               </GlassCard>
             ))}
@@ -227,12 +227,12 @@ const ProjectDetail: React.FC = () => {
           <div className="grid md:grid-cols-2 gap-5">
             {caseStudy.designDecisions.map((item, i) => (
               <GlassCard key={item.decision} className="p-6" hover={false}>
-                <div className="text-xs font-mono text-purple-300 mb-2">
+                <div className="text-xs font-mono text-purple-700 dark:text-purple-300 mb-2">
                   Decision 0{i + 1}
                 </div>
-                <h3 className="text-base font-bold text-white mb-2">{item.decision}</h3>
-                <p className="text-sm text-white/75 leading-relaxed">
-                  <span className="font-semibold text-blue-300">Why: </span>
+                <h3 className="text-base font-bold text-card-foreground mb-2">{item.decision}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  <span className="font-semibold text-blue-700 dark:text-blue-300">Why: </span>
                   {item.why}
                 </p>
               </GlassCard>
