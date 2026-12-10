@@ -99,6 +99,7 @@ npm run generate:og
 - **Site URL & SEO Metadata:** Update `SITE_URL` and `SITE_META` in `src/config/site.ts` (and keep `public/robots.txt` & `public/sitemap.xml` in sync if you switch to a custom domain).
 - **Portfolio Content (`src/data/`):** Edit `profile.ts`, `skills.ts`, `experience.ts`, `education.ts`, `leadership.ts`, `certifications.ts`, and `projects.ts` inside `src/data/`.
 - **Project Screenshots (`public/projects/`):** Replace or update any `<slug>.webp` (recommended `1280x720` WebP) in `public/projects/` (for example, when adding a new TraffIQ capture) and list gallery items in `src/data/projects.ts`.
+- **Contact Form (`VITE_FORM_ENDPOINT`):** Copy `.env.example` to `.env.local` for local testing and add `VITE_FORM_ENDPOINT` (Formspree endpoint URL or Web3Forms access key) in Vercel Project Settings -> Environment Variables.
 - **OG Card & Icons:** Edit `public/favicon.svg` or `scripts/generate-og.mjs`, then run `npm run generate:og`.
 
 ## License

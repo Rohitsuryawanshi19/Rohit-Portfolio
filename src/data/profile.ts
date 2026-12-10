@@ -30,6 +30,7 @@ export interface Profile {
   resumePath: string;
   resumeDownloadName: string;
   photoPath: string;
+  location: string;
   availability: string;
   openToWork: boolean;
   socials: SocialLink[];
@@ -89,6 +90,7 @@ export const profile: Profile = {
   resumePath: '/resume.pdf',
   resumeDownloadName: 'Rohit_Suryawanshi_Resume.pdf',
   photoPath: '/rohit-photo.jpg',
+  location: 'Open to relocate',
   availability: 'Open to SDE / AI-ML / full-stack roles — 2027 graduate, ready to relocate',
   openToWork: true,
   socials: [
