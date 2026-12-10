@@ -65,8 +65,8 @@ export default function Home() {
             <Skills />
             <Projects />
             <Experience />
-            <Education />
             <Leadership />
+            <Education />
             <Certifications />
             <Contact />
           </main>

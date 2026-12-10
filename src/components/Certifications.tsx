@@ -5,9 +5,9 @@ import GlassCard from './ui/GlassCard';
 import { Award, ExternalLink } from 'lucide-react';
 import { certifications } from '../data/certifications';
 
-const Certifications = () => {
+const Certifications: React.FC = () => {
   return (
-    <section id="certifications" className="py-24 bg-muted/30 dark:bg-slate-950/50">
+    <section id="certifications" className="py-24 bg-background">
       <div className="container mx-auto px-6">
         <SectionHeading
           title="Certifications"
@@ -21,13 +21,13 @@ const Certifications = () => {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: i * 0.08 }}
+              transition={{ delay: i * 0.06 }}
             >
               <GlassCard className="p-6 h-full flex flex-col group">
-                <div className="p-2.5 bg-purple-500/10 rounded-xl w-fit mb-4">
-                  <Award className="text-purple-500" size={22} />
+                <div className="p-2.5 bg-purple-500/10 border border-purple-500/20 rounded-xl w-fit mb-4">
+                  <Award className="text-purple-600 dark:text-purple-400" size={20} />
                 </div>
-                <h3 className="text-lg font-bold text-white mb-1 group-hover:text-purple-400 transition-colors">
+                <h3 className="text-lg font-bold text-card-foreground mb-1 group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors">
                   {cert.title}
                 </h3>
                 {cert.org && (
@@ -35,9 +35,9 @@ const Certifications = () => {
                 )}
 
                 {(cert.date || cert.url) && (
-                  <div className="flex items-center justify-between mt-auto pt-3">
+                  <div className="flex items-center justify-between mt-auto pt-3 border-t border-border">
                     {cert.date ? (
-                      <span className="text-xs font-mono text-white/40">{cert.date}</span>
+                      <span className="text-xs font-mono text-muted-foreground">{cert.date}</span>
                     ) : (
                       <span />
                     )}
@@ -47,9 +47,10 @@ const Certifications = () => {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`View ${cert.title} credential`}
-                        className="p-2 rounded-full bg-white/5 hover:bg-purple-500/20 transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted hover:bg-purple-500/15 text-xs font-medium text-card-foreground hover:text-purple-700 dark:hover:text-purple-300 border border-border transition-colors"
                       >
-                        <ExternalLink size={14} className="text-white/70" />
+                        <span>Credential</span>
+                        <ExternalLink size={12} />
                       </a>
                     )}
                   </div>
