@@ -13,20 +13,26 @@ export default defineConfig({
   plugins: [react(), htmlSiteUrlPlugin()],
   esbuild: {
     logOverride: {
-      'ignored-directive': 'silent', 
+      'ignored-directive': 'silent',
     },
   },
-  logLevel: 'info', 
+  logLevel: 'info',
   build: {
     rollupOptions: {
+      output: {
+        manualChunks: {
+          react: ['react', 'react-dom', 'react-router-dom'],
+          'framer-motion': ['framer-motion'],
+        },
+      },
       onwarn(warning, warn) {
         // ignore certain harmless warnings
         if (
           warning.message.includes('Module level directives') ||
-          warning.message.includes('"use client"')  ||
+          warning.message.includes('"use client"') ||
           warning.message.includes('"was ignored"')
         ) {
-          return; 
+          return;
         }
 
         // FAIL build on unresolved imports
