@@ -42,21 +42,24 @@ npm run generate:og
 │   ├── apple-touch-icon.png   # Generated 180x180 touch icon
 │   ├── favicon.svg            # Gradient 'R' monogram favicon
 │   ├── og-image.png           # Generated 1200x630 Open Graph banner
-│   ├── resume.pdf             # Downloadable resume
+│   ├── Rohit_Suryawanshi_Resume.pdf # Downloadable & embedded resume (/resume)
 │   ├── robots.txt             # Search crawler rules & sitemap pointer
-│   ├── rohit-photo.jpg        # Profile photo
+│   ├── rohit-photo-*.{avif,webp} # Optimized hero portrait variants
 │   └── sitemap.xml            # Site URL index
 ├── scripts/
-│   └── generate-og.mjs        # Generates public/og-image.png and public/apple-touch-icon.png
+│   ├── generate-og.mjs        # Generates public/og-image.png and public/apple-touch-icon.png
+│   └── optimize-images.mjs    # Generates responsive AVIF/WebP hero portraits
 ├── src/
 │   ├── components/
 │   │   ├── ui/
 │   │   │   ├── ArchitectureDiagram.tsx
 │   │   │   ├── BrandLogo.tsx
 │   │   │   ├── GlassCard.tsx
-│   │   │   └── SectionHeading.tsx
+│   │   │   ├── SectionHeading.tsx
+│   │   │   └── VideoModal.tsx
 │   │   ├── About.tsx
 │   │   ├── Certifications.tsx
+│   │   ├── CommandPalette.tsx
 │   │   ├── Contact.tsx
 │   │   ├── CustomCursor.tsx
 │   │   ├── Education.tsx
@@ -66,6 +69,7 @@ npm run generate:og
 │   │   ├── Leadership.tsx
 │   │   ├── LoadingScreen.tsx
 │   │   ├── Navbar.tsx
+│   │   ├── NowStrip.tsx
 │   │   ├── Projects.tsx
 │   │   └── Skills.tsx
 │   ├── config/
@@ -79,25 +83,31 @@ npm run generate:og
 │   │   ├── education.ts
 │   │   ├── experience.ts
 │   │   ├── leadership.ts
+│   │   ├── now.ts
 │   │   ├── profile.ts
 │   │   ├── projects.ts
 │   │   └── skills.ts
+│   ├── lib/
+│   │   ├── analytics.ts
+│   │   └── tech.ts
 │   └── pages/
 │       ├── Home.tsx
 │       ├── NotFound.tsx
-│       └── ProjectDetail.tsx
+│       ├── ProjectDetail.tsx
+│       └── Resume.tsx
 ├── App.tsx
 ├── index.html
 ├── index.tsx
 ├── styles.css
-├── vercel.json                # SPA rewrite and static asset cache headers
+├── vercel.json                # SPA rewrite, /resume.pdf redirect, and cache headers
 └── vite.config.ts
 ```
 
 ## Content Kahan Edit Karna Hai (Where to Edit Content)
 
 - **Site URL & SEO Metadata:** Update `SITE_URL` and `SITE_META` in `src/config/site.ts` (and keep `public/robots.txt` & `public/sitemap.xml` in sync if you switch to a custom domain).
-- **Portfolio Content (`src/data/`):** Edit `profile.ts`, `skills.ts`, `experience.ts`, `education.ts`, `leadership.ts`, `certifications.ts`, and `projects.ts` inside `src/data/`.
+- **Portfolio Content (`src/data/`):** Edit `profile.ts`, `now.ts`, `skills.ts`, `experience.ts`, `education.ts`, `leadership.ts`, `certifications.ts`, `projects.ts`, and `caseStudies.ts` inside `src/data/`.
+- **Resume PDF (`public/Rohit_Suryawanshi_Resume.pdf`):** Replace this file to update both downloads and the `/resume` route viewer (`/resume.pdf` redirects to it via `vercel.json`).
 - **Project Screenshots (`public/projects/`):** Replace or update any `<slug>.webp` (recommended `1280x720` WebP) in `public/projects/` (for example, when adding a new TraffIQ capture) and list gallery items in `src/data/projects.ts`.
 - **Contact Form (`VITE_FORM_ENDPOINT`):** Copy `.env.example` to `.env.local` for local testing and add `VITE_FORM_ENDPOINT` (Formspree endpoint URL or Web3Forms access key) in Vercel Project Settings -> Environment Variables.
 - **OG Card & Icons:** Edit `public/favicon.svg` or `scripts/generate-og.mjs`, then run `npm run generate:og`.

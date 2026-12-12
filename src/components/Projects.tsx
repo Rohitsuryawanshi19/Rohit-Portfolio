@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import SectionHeading from './ui/SectionHeading';
 import GlassCard from './ui/GlassCard';
+import VideoModal from './ui/VideoModal';
 import {
   Github,
   ExternalLink,
@@ -14,29 +15,58 @@ import {
   ChevronRight,
   ArrowUpRight,
   FolderGit2,
+  PlayCircle,
+  Star,
 } from 'lucide-react';
 import { projects, type Project, type ProjectTrack } from '../data/projects';
 import { caseStudiesBySlug } from '../data/caseStudies';
 import { profile } from '../data/profile';
 import { trackEvent } from '../lib/analytics';
+import { normalizeTechName } from '../lib/tech';
 
 type FilterTab = 'All' | ProjectTrack;
 const FILTER_TABS: FilterTab[] = ['All', 'AI-ML', 'Full-Stack'];
+
+interface RepoSummary {
+  name: string;
+  htmlUrl: string;
+  stars: number;
+  updatedLabel: string;
+}
+
+interface ProjectsProps {
+  selectedSkill?: string | null;
+  onSelectSkill?: (skill: string | null) => void;
+}
 
 interface ProjectCardProps {
   project: Project;
   index: number;
   compact?: boolean;
+  selectedSkill?: string | null;
+  onSelectSkill?: (skill: string | null) => void;
   onOpenGallery: (project: Project) => void;
+  onOpenVideo: (project: Project, videoUrl: string) => void;
+}
+
+function formatRepoDate(isoDate: string): string {
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 }
 
 const ProjectCard: React.FC<ProjectCardProps> = ({
   project,
   index,
   compact = false,
+  selectedSkill,
+  onSelectSkill,
   onOpenGallery,
+  onOpenVideo,
 }) => {
   const screenCount = project.gallery?.length ?? 1;
+  const resolvedVideoUrl = project.videoUrl ?? caseStudiesBySlug[project.slug]?.videoUrl ?? null;
+  const normalizedSelected = selectedSkill ? normalizeTechName(selectedSkill) : null;
 
   return (
     <motion.div
@@ -119,21 +149,34 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
             </ul>
           )}
 
-          {/* Stack */}
+          {/* Clickable Stack Chips */}
           <div className="flex flex-wrap gap-1.5 mb-5">
-            {project.stack.map((tech) => (
-              <span
-                key={tech}
-                className="text-[10px] font-mono px-2 py-0.5 bg-muted/80 border border-border text-card-foreground/80 rounded"
-              >
-                {tech}
-              </span>
-            ))}
+            {project.stack.map((tech) => {
+              const active =
+                normalizedSelected !== null &&
+                normalizeTechName(tech) === normalizedSelected;
+              return (
+                <button
+                  key={tech}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onSelectSkill?.(active ? null : tech)}
+                  title={`Filter projects by ${tech}`}
+                  className={`text-[10px] font-mono px-2 py-0.5 rounded border transition-colors ${
+                    active
+                      ? 'bg-purple-600 border-purple-600 text-white'
+                      : 'bg-muted/80 border-border text-card-foreground/80 hover:border-purple-500/50 hover:text-purple-700 dark:hover:text-purple-300'
+                  }`}
+                >
+                  {tech}
+                </button>
+              );
+            })}
           </div>
 
           {/* Actions */}
           <div className="mt-auto pt-4 border-t border-border flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3.5">
               {Boolean(caseStudiesBySlug[project.slug]) && (
                 <Link
                   to={`/projects/${project.slug}`}
@@ -152,6 +195,15 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
               >
                 <Github size={16} /> GitHub
               </a>
+              {resolvedVideoUrl && (
+                <button
+                  type="button"
+                  onClick={() => onOpenVideo(project, resolvedVideoUrl)}
+                  className="inline-flex items-center gap-1.5 text-sm font-bold text-purple-700 dark:text-purple-300 hover:text-purple-600 dark:hover:text-purple-200 transition-colors"
+                >
+                  <PlayCircle size={15} /> Demo Video
+                </button>
+              )}
             </div>
 
             {project.liveUrl ? (
@@ -176,26 +228,63 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
   );
 };
 
-const Projects = () => {
+const Projects: React.FC<ProjectsProps> = ({ selectedSkill = null, onSelectSkill }) => {
   const [activeTab, setActiveTab] = useState<FilterTab>('All');
   const [publicRepos, setPublicRepos] = useState<number | null>(null);
+  const [pinnedRepos, setPinnedRepos] = useState<RepoSummary[]>([]);
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [slideIndex, setSlideIndex] = useState(0);
+  const [activeVideo, setActiveVideo] = useState<{ title: string; url: string } | null>(null);
+
+  useEffect(() => {
+    if (selectedSkill) {
+      setActiveTab('All');
+    }
+  }, [selectedSkill]);
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch('https://api.github.com/users/Rohitsuryawanshi19', {
+
+    fetch('https://api.github.com/users/Rohitsuryawanshi19/repos?per_page=100&sort=updated', {
       signal: controller.signal,
     })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (data && typeof data.public_repos === 'number') {
-          setPublicRepos(data.public_repos);
+        if (!Array.isArray(data)) return;
+
+        setPublicRepos(data.length);
+
+        const repoMap = new Map<string, {
+          name: string;
+          html_url: string;
+          stargazers_count: number;
+          pushed_at: string;
+        }>();
+
+        for (const repo of data) {
+          if (repo && typeof repo.html_url === 'string') {
+            repoMap.set(repo.html_url.toLowerCase(), repo);
+          }
         }
+
+        const matched: RepoSummary[] = [];
+        for (const proj of projects) {
+          const hit = repoMap.get(proj.githubUrl.toLowerCase());
+          if (hit) {
+            matched.push({
+              name: hit.name,
+              htmlUrl: hit.html_url,
+              stars: typeof hit.stargazers_count === 'number' ? hit.stargazers_count : 0,
+              updatedLabel: formatRepoDate(hit.pushed_at),
+            });
+          }
+        }
+        setPinnedRepos(matched);
       })
       .catch(() => {
-        // Silently hide GitHub stats strip on network or rate-limit errors
+        // Silently hide GitHub stats and pinned repo strip on network or rate-limit errors
       });
+
     return () => controller.abort();
   }, []);
 
@@ -220,8 +309,16 @@ const Projects = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeProject, activeGallery.length]);
 
-  const filtered =
-    activeTab === 'All' ? projects : projects.filter((p) => p.track === activeTab);
+  const filtered = useMemo(() => {
+    const byTrack =
+      activeTab === 'All' ? projects : projects.filter((p) => p.track === activeTab);
+    if (!selectedSkill) return byTrack;
+    const target = normalizeTechName(selectedSkill);
+    return byTrack.filter((p) =>
+      p.stack.some((tech) => normalizeTechName(tech) === target)
+    );
+  }, [activeTab, selectedSkill]);
+
   const featuredProjects = filtered.filter((p) => p.featured);
   const otherProjects = filtered.filter((p) => !p.featured);
 
@@ -229,6 +326,11 @@ const Projects = () => {
     trackEvent('project_click', { slug: project.slug, target: 'gallery' });
     setActiveProject(project);
     setSlideIndex(0);
+  };
+
+  const openVideo = (project: Project, videoUrl: string) => {
+    trackEvent('project_click', { slug: project.slug, target: 'video' });
+    setActiveVideo({ title: project.title, url: videoUrl });
   };
 
   return (
@@ -239,32 +341,46 @@ const Projects = () => {
           subtitle="Production-focused systems across computer vision, real-time ML, and full-stack web engineering."
         />
 
-        {/* Filter Tabs & Optional GitHub Strip */}
+        {/* Filter Tabs, Skill Chip & Optional GitHub Strip */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
-          <div
-            role="tablist"
-            aria-label="Filter projects by category"
-            className="inline-flex items-center gap-1.5 p-1 rounded-full bg-foreground/5 border border-border"
-          >
-            {FILTER_TABS.map((tab) => {
-              const active = activeTab === tab;
-              return (
-                <button
-                  key={tab}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setActiveTab(tab)}
-                  className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all ${
-                    active
-                      ? 'bg-gradient-to-r from-purple-600 to-blue-600 text-white shadow'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
-                >
-                  {tab}
-                </button>
-              );
-            })}
+          <div className="flex flex-wrap items-center gap-3">
+            <div
+              role="tablist"
+              aria-label="Filter projects by category"
+              className="inline-flex items-center gap-1.5 p-1 rounded-full bg-foreground/5 border border-border"
+            >
+              {FILTER_TABS.map((tab) => {
+                const active = activeTab === tab;
+                return (
+                  <button
+                    key={tab}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveTab(tab)}
+                    className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all ${
+                      active
+                        ? 'bg-gradient-to-r from-purple-600 to-blue-600 text-white shadow'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {tab}
+                  </button>
+                );
+              })}
+            </div>
+
+            {selectedSkill && (
+              <button
+                type="button"
+                onClick={() => onSelectSkill?.(null)}
+                aria-label={`Clear ${selectedSkill} filter`}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-500/15 border border-purple-500/35 text-xs font-mono font-semibold text-purple-700 dark:text-purple-200 hover:bg-purple-500/25 transition-colors"
+              >
+                <span>Skill: {selectedSkill}</span>
+                <X size={13} />
+              </button>
+            )}
           </div>
 
           {publicRepos !== null && (
@@ -274,11 +390,31 @@ const Projects = () => {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-foreground/5 border border-border text-xs font-mono text-muted-foreground hover:text-foreground hover:border-purple-500/40 transition-colors"
             >
-              <FolderGit2 size={14} className="text-purple-400" />
+              <FolderGit2 size={14} className="text-purple-600 dark:text-purple-400" />
               <span>GitHub: {publicRepos} public repositories</span>
             </a>
           )}
         </div>
+
+        {/* Empty Filter State */}
+        {filtered.length === 0 && (
+          <div className="rounded-2xl border border-border bg-card p-8 text-center">
+            <p className="text-sm text-muted-foreground mb-4">
+              No projects match the current filter combination
+              {selectedSkill ? ` (${selectedSkill})` : ''}.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                onSelectSkill?.(null);
+                setActiveTab('All');
+              }}
+              className="px-4 py-2 rounded-full bg-foreground text-background text-xs font-bold hover:bg-purple-600 hover:text-white transition-colors"
+            >
+              Show all projects
+            </button>
+          </div>
+        )}
 
         {/* Featured Large Cards */}
         {featuredProjects.length > 0 && (
@@ -288,7 +424,10 @@ const Projects = () => {
                 key={project.slug}
                 project={project}
                 index={i}
+                selectedSkill={selectedSkill}
+                onSelectSkill={onSelectSkill}
                 onOpenGallery={openGallery}
+                onOpenVideo={openVideo}
               />
             ))}
           </div>
@@ -307,12 +446,64 @@ const Projects = () => {
                 project={project}
                 index={i}
                 compact
+                selectedSkill={selectedSkill}
+                onSelectSkill={onSelectSkill}
                 onOpenGallery={openGallery}
+                onOpenVideo={openVideo}
               />
             ))}
           </div>
         )}
+
+        {/* Pinned GitHub Repos Strip (hidden silently if API fails) */}
+        {pinnedRepos.length > 0 && (
+          <div className="mt-12 pt-8 border-t border-border">
+            <div className="flex items-center justify-between gap-4 mb-4">
+              <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
+                Pinned Repositories (Live GitHub Metadata)
+              </h3>
+              <a
+                href={profile.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-mono text-purple-700 dark:text-purple-300 hover:underline"
+              >
+                View profile
+              </a>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              {pinnedRepos.map((repo) => (
+                <a
+                  key={repo.htmlUrl}
+                  href={repo.htmlUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-xl border border-border bg-card/80 p-3.5 hover:border-purple-500/40 transition-colors flex flex-col justify-between gap-2"
+                >
+                  <span className="text-xs font-bold text-card-foreground truncate">
+                    {repo.name}
+                  </span>
+                  <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground">
+                    <span className="inline-flex items-center gap-1">
+                      <Star size={11} className="text-amber-500" />
+                      {repo.stars}
+                    </span>
+                    {repo.updatedLabel && <span>{repo.updatedLabel}</span>}
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
+
+      {/* Demo Video Modal */}
+      <VideoModal
+        isOpen={Boolean(activeVideo)}
+        title={activeVideo?.title ?? ''}
+        videoUrl={activeVideo?.url ?? null}
+        onClose={() => setActiveVideo(null)}
+      />
 
       {/* Screenshot Lightbox */}
       {activeProject && (
@@ -385,6 +576,7 @@ const Projects = () => {
                     key={shot.src}
                     type="button"
                     onClick={() => setSlideIndex(idx)}
+                    aria-label={`View screenshot ${idx + 1}: ${shot.caption}`}
                     className={`shrink-0 rounded-lg overflow-hidden border-2 transition-all ${
                       idx === slideIndex
                         ? 'border-purple-500 opacity-100'

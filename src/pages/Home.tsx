@@ -5,7 +5,9 @@ import Navbar from '../components/Navbar';
 import Hero from '../components/Hero';
 import CustomCursor from '../components/CustomCursor';
 import LoadingScreen from '../components/LoadingScreen';
+import { normalizeTechName } from '../lib/tech';
 
+const NowStrip = lazy(() => import('../components/NowStrip'));
 const About = lazy(() => import('../components/About'));
 const Skills = lazy(() => import('../components/Skills'));
 const Projects = lazy(() => import('../components/Projects'));
@@ -30,6 +32,7 @@ function shouldShowIntro(): boolean {
 
 export default function Home() {
   const [isLoading, setIsLoading] = useState(shouldShowIntro);
+  const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
   const { hash } = useLocation();
 
   useEffect(() => {
@@ -50,11 +53,20 @@ export default function Home() {
     setIsLoading(false);
   }, []);
 
+  const handleSkillFromSkills = useCallback((skill: string) => {
+    setSelectedSkill((prev) =>
+      prev && normalizeTechName(prev) === normalizeTechName(skill) ? null : skill
+    );
+    window.requestAnimationFrame(() => {
+      document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
+    });
+  }, []);
+
   return (
     <div className="bg-background text-foreground selection:bg-purple-500/30">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-foreground focus:text-background focus:font-semibold focus:shadow-lg"
+        className="no-print sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-foreground focus:text-background focus:font-semibold focus:shadow-lg"
       >
         Skip to content
       </a>
@@ -66,15 +78,22 @@ export default function Home() {
       {!isLoading && (
         <>
           <CustomCursor />
-          <header>
+          <header className="no-print">
             <Navbar />
           </header>
           <main id="main-content" tabIndex={-1} className="focus:outline-none">
             <Hero />
             <Suspense fallback={<div className="min-h-[400px]" aria-hidden="true" />}>
+              <NowStrip />
               <About />
-              <Skills />
-              <Projects />
+              <Skills
+                selectedSkill={selectedSkill}
+                onSkillSelect={handleSkillFromSkills}
+              />
+              <Projects
+                selectedSkill={selectedSkill}
+                onSelectSkill={setSelectedSkill}
+              />
               <Experience />
               <Leadership />
               <Education />

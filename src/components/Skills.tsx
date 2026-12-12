@@ -4,20 +4,14 @@ import SectionHeading from './ui/SectionHeading';
 import GlassCard from './ui/GlassCard';
 import { skillCategories } from '../data/skills';
 import { projects } from '../data/projects';
+import { getShortProjectName, normalizeTechName } from '../lib/tech';
 
-function normalizeTechName(value: string): string {
-  return value.trim().toLowerCase().replace(/\.js$/, '');
+interface SkillsProps {
+  selectedSkill?: string | null;
+  onSkillSelect?: (skill: string) => void;
 }
 
-function getShortProjectName(title: string): string {
-  const dashIndex = title.indexOf(' — ');
-  const base = dashIndex > 0 ? title.slice(0, dashIndex) : title;
-  if (base === 'SignSense Studio') return 'SignSense';
-  if (base === 'EdTech CRM & Inquiry System') return 'EdTech CRM';
-  return base;
-}
-
-const Skills: React.FC = () => {
+const Skills: React.FC<SkillsProps> = ({ selectedSkill, onSkillSelect }) => {
   const projectsBySkill = useMemo(() => {
     const map = new Map<string, string[]>();
 
@@ -39,12 +33,14 @@ const Skills: React.FC = () => {
     return map;
   }, []);
 
+  const normalizedSelected = selectedSkill ? normalizeTechName(selectedSkill) : null;
+
   return (
     <section id="skills" className="py-24 bg-muted/40 dark:bg-muted/20">
       <div className="container mx-auto px-6">
         <SectionHeading
           title="Technical Skills"
-          subtitle="Core languages, frameworks, and tools — hover a highlighted skill to see where I used it."
+          subtitle="Core languages, frameworks, and tools — click any highlighted skill to filter matching projects."
           align="center"
         />
 
@@ -68,26 +64,35 @@ const Skills: React.FC = () => {
                   {category.skills.map((skill) => {
                     const usedIn = projectsBySkill.get(skill);
                     const tooltipText = usedIn ? `Used in: ${usedIn.join(', ')}` : null;
+                    const isSelected =
+                      normalizedSelected !== null &&
+                      normalizeTechName(skill) === normalizedSelected;
 
                     return (
                       <div key={skill} className="relative group inline-flex">
-                        <span
-                          tabIndex={tooltipText ? 0 : undefined}
-                          aria-label={tooltipText ? `${skill} (${tooltipText})` : undefined}
+                        <button
+                          type="button"
+                          onClick={() => onSkillSelect?.(skill)}
+                          aria-pressed={isSelected}
+                          aria-label={tooltipText ? `${skill} (${tooltipText})` : `Filter projects by ${skill}`}
                           className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border transition-colors ${
-                            tooltipText
-                              ? 'bg-purple-500/10 border-purple-500/25 text-purple-700 dark:text-purple-300 hover:border-purple-500/60 focus:outline-none focus:ring-2 focus:ring-purple-500/40 cursor-default'
-                              : 'bg-muted/70 border-border text-card-foreground/90 hover:border-purple-500/40'
+                            isSelected
+                              ? 'bg-purple-600 border-purple-600 text-white shadow-sm'
+                              : tooltipText
+                                ? 'bg-purple-500/10 border-purple-500/25 text-purple-700 dark:text-purple-300 hover:border-purple-500/60'
+                                : 'bg-muted/70 border-border text-card-foreground/90 hover:border-purple-500/40'
                           }`}
                         >
                           <span>{skill}</span>
                           {tooltipText && (
                             <span
                               aria-hidden="true"
-                              className="w-1.5 h-1.5 rounded-full bg-purple-600 dark:bg-purple-400"
+                              className={`w-1.5 h-1.5 rounded-full ${
+                                isSelected ? 'bg-white' : 'bg-purple-600 dark:bg-purple-400'
+                              }`}
                             />
                           )}
-                        </span>
+                        </button>
 
                         {tooltipText && (
                           <div
