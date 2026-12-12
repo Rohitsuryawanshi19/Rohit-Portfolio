@@ -8,10 +8,12 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
 import Home from './src/pages/Home.tsx';
 import NotFound from './src/pages/NotFound.tsx';
+import CommandPalette from './src/components/CommandPalette.tsx';
 import { ThemeProvider } from './src/context/ThemeContext.tsx';
 import { useTheme } from './src/context/useTheme.ts';
 
 const ProjectDetail = lazy(() => import('./src/pages/ProjectDetail.tsx'));
+const Resume = lazy(() => import('./src/pages/Resume.tsx'));
 
 const RouteFallback: React.FC = () => (
   <div className="min-h-screen bg-background text-muted-foreground flex items-center justify-center font-mono text-sm">
@@ -30,9 +32,11 @@ const AppContent: React.FC = () => {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/projects/:slug" element={<ProjectDetail />} />
+              <Route path="/resume" element={<Resume />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
+          <CommandPalette />
           <ToastContainer
             position="top-right"
             autoClose={3000}

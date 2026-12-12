@@ -16,6 +16,7 @@ export interface Project {
   highlights?: string[];
   githubUrl: string;
   liveUrl: string | null;
+  videoUrl?: string | null;
   demoFallbackLabel?: string;
   image: string;
   gallery?: ProjectScreenshot[];

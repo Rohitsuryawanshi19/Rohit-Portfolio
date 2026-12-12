@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Moon, Sun } from 'lucide-react';
+import { Menu, X, Moon, Sun, Search } from 'lucide-react';
 import { useTheme } from '../context/useTheme';
 import BrandLogo from './ui/BrandLogo';
+import { OPEN_COMMAND_PALETTE_EVENT } from './CommandPalette';
 
 const navLinks = [
   { name: 'Home', href: '#home', id: 'home' },
@@ -168,6 +169,17 @@ const Navbar: React.FC = () => {
 
           <button
             type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT))}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono text-muted-foreground hover:text-foreground bg-muted/60 border border-border rounded-full hover:bg-muted transition-colors"
+            aria-label="Open command palette (Ctrl+K)"
+            title="Command palette (Ctrl+K)"
+          >
+            <Search className="w-3.5 h-3.5" />
+            <span>⌘K</span>
+          </button>
+
+          <button
+            type="button"
             onClick={toggleTheme}
             className="p-2 text-foreground bg-muted/60 border border-border rounded-full hover:bg-muted transition-colors"
             aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
@@ -179,6 +191,16 @@ const Navbar: React.FC = () => {
 
         {/* Mobile Controls */}
         <div className="flex lg:hidden items-center gap-2">
+          <button
+            type="button"
+            data-mobile-nav-control
+            onClick={() => window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT))}
+            className="p-2 text-foreground bg-muted/60 border border-border rounded-full hover:bg-muted transition-colors"
+            aria-label="Open command palette"
+          >
+            <Search className="w-4 h-4" />
+          </button>
+
           <button
             type="button"
             data-mobile-nav-control

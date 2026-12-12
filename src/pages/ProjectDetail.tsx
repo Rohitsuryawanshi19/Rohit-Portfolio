@@ -6,12 +6,14 @@ import {
   Clock,
   ExternalLink,
   Github,
+  PlayCircle,
 } from 'lucide-react';
 import { projects } from '../data/projects';
 import { caseStudies, caseStudiesBySlug } from '../data/caseStudies';
 import { SITE_META } from '../config/site';
 import GlassCard from '../components/ui/GlassCard';
 import ArchitectureDiagram from '../components/ui/ArchitectureDiagram';
+import VideoModal from '../components/ui/VideoModal';
 import BrandLogo from '../components/ui/BrandLogo';
 import Footer from '../components/Footer';
 import CustomCursor from '../components/CustomCursor';
@@ -23,6 +25,7 @@ const ProjectDetail: React.FC = () => {
   const project = projects.find((p) => p.slug === slug);
   const caseStudy = slug ? caseStudiesBySlug[slug] : undefined;
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [isVideoOpen, setIsVideoOpen] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -134,8 +137,27 @@ const ProjectDetail: React.FC = () => {
                 <Clock size={14} /> {project.demoFallbackLabel ?? 'Live demo coming soon'}
               </span>
             )}
+            {caseStudy.videoUrl && (
+              <button
+                type="button"
+                onClick={() => {
+                  trackEvent('project_click', { slug: project.slug, target: 'video' });
+                  setIsVideoOpen(true);
+                }}
+                className="px-5 py-2.5 rounded-full bg-purple-500/10 text-purple-700 dark:text-purple-200 border border-purple-500/30 text-sm font-bold inline-flex items-center gap-2 hover:bg-purple-500/20 transition-all"
+              >
+                <PlayCircle size={16} /> Watch Demo
+              </button>
+            )}
           </div>
         </section>
+
+        <VideoModal
+          isOpen={isVideoOpen}
+          title={project.title}
+          videoUrl={caseStudy.videoUrl}
+          onClose={() => setIsVideoOpen(false)}
+        />
 
         {/* Screenshot Showcase */}
         <GlassCard className="p-4 sm:p-6" hover={false}>
