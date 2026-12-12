@@ -1,4 +1,11 @@
 {
+  "redirects": [
+    {
+      "source": "/resume.pdf",
+      "destination": "/Rohit_Suryawanshi_Resume.pdf",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",
@@ -16,7 +23,7 @@
       ]
     },
     {
-      "source": "/(favicon\\.svg|apple-touch-icon\\.png|og-image\\.png|rohit-photo\\.jpg|resume\\.pdf)",
+      "source": "/(favicon\\.svg|apple-touch-icon\\.png|og-image\\.png|rohit-photo.*|Rohit_Suryawanshi_Resume\\.pdf)",
       "headers": [
         {
           "key": "Cache-Control",

@@ -64,6 +64,30 @@
   }
 }
 
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+  nav,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  section,
+  article {
+    break-inside: avoid;
+  }
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+}
+
 ::-webkit-scrollbar {
   width: 8px;
 }

@@ -87,7 +87,7 @@ export const profile: Profile = {
   linkedin: 'https://www.linkedin.com/in/rohit-suryawanshi-54147228a/',
   x: 'https://x.com/Rohitttt_05',
   siteUrl: SITE_URL,
-  resumePath: '/resume.pdf',
+  resumePath: '/Rohit_Suryawanshi_Resume.pdf',
   resumeDownloadName: 'Rohit_Suryawanshi_Resume.pdf',
   photoPath: '/rohit-photo.jpg',
   location: 'Open to relocate',
