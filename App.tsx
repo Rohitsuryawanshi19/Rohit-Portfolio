@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from 'react';
-import '@radix-ui/themes/styles.css';
-import { Theme } from '@radix-ui/themes';
+import { MotionConfig } from 'framer-motion';
+import { Analytics } from '@vercel/analytics/react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
@@ -22,9 +23,9 @@ const AppContent: React.FC = () => {
   const { theme } = useTheme();
 
   return (
-    <Theme appearance={theme} radius="large" scaling="100%">
+    <MotionConfig reducedMotion="user">
       <Router>
-        <main className="min-h-screen font-sans bg-background transition-colors duration-300">
+        <div className="min-h-screen font-sans bg-background transition-colors duration-300">
           <Suspense fallback={<RouteFallback />}>
             <Routes>
               <Route path="/" element={<Home />} />
@@ -37,9 +38,11 @@ const AppContent: React.FC = () => {
             autoClose={3000}
             theme={theme}
           />
-        </main>
+        </div>
+        <Analytics />
+        <SpeedInsights />
       </Router>
-    </Theme>
+    </MotionConfig>
   );
 };
 

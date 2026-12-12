@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Github, Linkedin, Mail, Twitter, ArrowRight, Download, FolderGit2 } from 'lucide-react';
 import { profile, type SocialLink } from '../data/profile';
+import { trackEvent } from '../lib/analytics';
 
 const socialIconMap: Record<SocialLink['label'], React.ElementType> = {
   GitHub: Github,
@@ -85,7 +86,7 @@ const Hero: React.FC = () => {
             <div className="h-9 mb-5">
               <p className="text-xl md:text-2xl font-mono text-muted-foreground">
                 {displayText}
-                <span className="animate-pulse">|</span>
+                <span className="animate-pulse motion-reduce:animate-none" aria-hidden="true">|</span>
               </p>
             </div>
 
@@ -109,6 +110,7 @@ const Hero: React.FC = () => {
               <motion.a
                 href={profile.resumePath}
                 download={profile.resumeDownloadName}
+                onClick={() => trackEvent('resume_download', { location: 'hero' })}
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
                 className="px-7 py-3.5 bg-foreground text-background rounded-full font-bold flex items-center gap-2 hover:bg-purple-600 hover:text-white transition-colors"
@@ -167,13 +169,29 @@ const Hero: React.FC = () => {
             <div className="relative">
               <div className="relative p-[3px] rounded-full bg-gradient-to-br from-purple-600 via-blue-600 to-purple-500 shadow-2xl shadow-purple-500/15">
                 <div className="rounded-full overflow-hidden bg-background p-[3px]">
-                  <img
-                    src={profile.photoPath}
-                    alt={profile.name}
-                    width={380}
-                    height={380}
-                    className="w-72 h-72 sm:w-80 sm:h-80 md:w-[340px] md:h-[340px] lg:w-[360px] lg:h-[360px] rounded-full object-cover object-top"
-                  />
+                  <picture>
+                    <source
+                      type="image/avif"
+                      srcSet="/rohit-photo-360.avif 360w, /rohit-photo-720.avif 720w"
+                      sizes="(max-width: 640px) 288px, 360px"
+                    />
+                    <source
+                      type="image/webp"
+                      srcSet="/rohit-photo-360.webp 360w, /rohit-photo-720.webp 720w"
+                      sizes="(max-width: 640px) 288px, 360px"
+                    />
+                    <img
+                      src="/rohit-photo-720.webp"
+                      srcSet="/rohit-photo-360.webp 360w, /rohit-photo-720.webp 720w"
+                      sizes="(max-width: 640px) 288px, 360px"
+                      alt={profile.name}
+                      width={360}
+                      height={360}
+                      fetchPriority="high"
+                      decoding="async"
+                      className="w-72 h-72 sm:w-80 sm:h-80 md:w-[340px] md:h-[340px] lg:w-[360px] lg:h-[360px] rounded-full object-cover object-top"
+                    />
+                  </picture>
                 </div>
               </div>
 

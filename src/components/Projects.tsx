@@ -18,6 +18,7 @@ import {
 import { projects, type Project, type ProjectTrack } from '../data/projects';
 import { caseStudiesBySlug } from '../data/caseStudies';
 import { profile } from '../data/profile';
+import { trackEvent } from '../lib/analytics';
 
 type FilterTab = 'All' | ProjectTrack;
 const FILTER_TABS: FilterTab[] = ['All', 'AI-ML', 'Full-Stack'];
@@ -59,6 +60,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
             width={1280}
             height={720}
             loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
@@ -135,6 +137,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
               {Boolean(caseStudiesBySlug[project.slug]) && (
                 <Link
                   to={`/projects/${project.slug}`}
+                  onClick={() => trackEvent('project_click', { slug: project.slug, target: 'case_study' })}
                   className="inline-flex items-center gap-1 text-sm font-bold text-purple-700 dark:text-purple-300 hover:text-purple-600 dark:hover:text-purple-200 transition-colors"
                 >
                   Case study <ArrowUpRight size={15} />
@@ -144,6 +147,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent('project_click', { slug: project.slug, target: 'github' })}
                 className="inline-flex items-center gap-1.5 text-sm font-bold text-card-foreground hover:text-purple-600 dark:hover:text-purple-300 transition-colors"
               >
                 <Github size={16} /> GitHub
@@ -155,6 +159,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent('project_click', { slug: project.slug, target: 'live' })}
                 className="inline-flex items-center gap-1.5 text-sm font-bold text-blue-700 dark:text-blue-300 hover:text-blue-600 dark:hover:text-blue-200 transition-colors"
               >
                 <ExternalLink size={15} /> Live
@@ -221,6 +226,7 @@ const Projects = () => {
   const otherProjects = filtered.filter((p) => !p.featured);
 
   const openGallery = (project: Project) => {
+    trackEvent('project_click', { slug: project.slug, target: 'gallery' });
     setActiveProject(project);
     setSlideIndex(0);
   };
@@ -311,6 +317,9 @@ const Projects = () => {
       {/* Screenshot Lightbox */}
       {activeProject && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${activeProject.title} screenshots`}
           className="fixed inset-0 z-[110] bg-black/85 backdrop-blur-md flex items-center justify-center p-4"
           onClick={() => setActiveProject(null)}
         >
@@ -320,7 +329,7 @@ const Projects = () => {
           >
             <div className="flex items-center justify-between gap-4 mb-4">
               <div>
-                <h4 className="text-lg font-bold text-white">{activeProject.title}</h4>
+                <h3 className="text-lg font-bold text-white">{activeProject.title}</h3>
                 <p className="text-xs sm:text-sm text-slate-300">
                   {activeGallery[slideIndex]?.caption}
                 </p>
@@ -339,6 +348,10 @@ const Projects = () => {
               <img
                 src={activeGallery[slideIndex]?.src}
                 alt={activeGallery[slideIndex]?.caption}
+                width={1280}
+                height={720}
+                loading="lazy"
+                decoding="async"
                 className="w-full max-h-[68vh] object-contain mx-auto"
               />
               {activeGallery.length > 1 && (
@@ -383,6 +396,8 @@ const Projects = () => {
                       alt={shot.caption}
                       width={96}
                       height={56}
+                      loading="lazy"
+                      decoding="async"
                       className="w-24 h-14 object-cover object-top"
                     />
                   </button>

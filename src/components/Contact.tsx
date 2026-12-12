@@ -17,6 +17,7 @@ import {
 import SectionHeading from './ui/SectionHeading';
 import GlassCard from './ui/GlassCard';
 import { profile } from '../data/profile';
+import { trackEvent } from '../lib/analytics';
 
 const COOLDOWN_SECONDS = 30;
 const WEB3FORMS_URL = 'https://api.web3forms.com/submit';
@@ -168,6 +169,7 @@ const Contact: React.FC = () => {
         throw new Error(result?.message || result?.error || 'Submission failed');
       }
 
+      trackEvent('contact_submit');
       toast.success('Message sent successfully! I will reply soon.');
       reset();
       setCooldownSeconds(COOLDOWN_SECONDS);

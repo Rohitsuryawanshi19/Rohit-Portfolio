@@ -16,6 +16,7 @@ import BrandLogo from '../components/ui/BrandLogo';
 import Footer from '../components/Footer';
 import CustomCursor from '../components/CustomCursor';
 import NotFound from './NotFound';
+import { trackEvent } from '../lib/analytics';
 
 const ProjectDetail: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -37,6 +38,7 @@ const ProjectDetail: React.FC = () => {
 
     document.title = `${project.title} | Rohit Suryawanshi`;
     descMeta?.setAttribute('content', caseStudy.metaDescription);
+    trackEvent('case_study_open', { slug: project.slug });
 
     return () => {
       document.title = prevTitle || SITE_META.title;
@@ -61,6 +63,12 @@ const ProjectDetail: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background text-foreground selection:bg-purple-500/30 flex flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-foreground focus:text-background focus:font-semibold focus:shadow-lg"
+      >
+        Skip to content
+      </a>
       <CustomCursor />
 
       <header className="border-b border-border bg-background/80 backdrop-blur-lg sticky top-0 z-40">
@@ -77,7 +85,7 @@ const ProjectDetail: React.FC = () => {
         </div>
       </header>
 
-      <main className="flex-1 max-w-6xl mx-auto w-full px-6 py-12 space-y-10">
+      <main id="main-content" tabIndex={-1} className="flex-1 max-w-6xl mx-auto w-full px-6 py-12 space-y-10 focus:outline-none">
         {/* Header & Links */}
         <section>
           <span className="inline-block px-3.5 py-1 mb-4 text-xs font-bold uppercase tracking-wider bg-purple-600/10 text-purple-700 dark:text-purple-300 border border-purple-500/30 rounded-full">
@@ -106,6 +114,7 @@ const ProjectDetail: React.FC = () => {
               href={project.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackEvent('project_click', { slug: project.slug, target: 'github' })}
               className="px-5 py-2.5 rounded-full bg-foreground text-background text-sm font-bold inline-flex items-center gap-2 hover:bg-purple-500 hover:text-white transition-all"
             >
               <Github size={16} /> GitHub Repository
@@ -115,6 +124,7 @@ const ProjectDetail: React.FC = () => {
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent('project_click', { slug: project.slug, target: 'live' })}
                 className="px-5 py-2.5 rounded-full bg-purple-600 text-white text-sm font-bold inline-flex items-center gap-2 hover:bg-purple-500 transition-all"
               >
                 <ExternalLink size={16} /> Live Demo
@@ -135,6 +145,8 @@ const ProjectDetail: React.FC = () => {
               alt={currentShot.caption}
               width={1280}
               height={720}
+              decoding="async"
+              fetchPriority="high"
               className="w-full max-h-[68vh] object-contain mx-auto"
             />
           </div>
@@ -148,6 +160,7 @@ const ProjectDetail: React.FC = () => {
                   key={shot.src}
                   type="button"
                   onClick={() => setSelectedIndex(idx)}
+                  aria-label={`View screenshot ${idx + 1}: ${shot.caption}`}
                   className={`shrink-0 rounded-lg overflow-hidden border-2 transition-all ${
                     idx === selectedIndex
                       ? 'border-purple-500 opacity-100'
@@ -160,6 +173,7 @@ const ProjectDetail: React.FC = () => {
                     width={112}
                     height={64}
                     loading="lazy"
+                    decoding="async"
                     className="w-28 h-16 object-cover object-top"
                   />
                 </button>
