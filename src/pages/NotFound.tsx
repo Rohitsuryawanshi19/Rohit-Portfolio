@@ -2,7 +2,7 @@ import React from 'react';
 
 const NotFound: React.FC = () => {
   return (
-    <section className="relative flex py-10 min-h-screen items-center justify-center overflow-hidden bg-background text-foreground">
+    <main id="main-content" tabIndex={-1} className="relative flex py-10 min-h-screen items-center justify-center overflow-hidden bg-background text-foreground focus:outline-none">
       <div className="mx-auto relative z-30 w-full max-w-[600px] text-center px-4">
         {/* Large 404 Text */}
         <div className="mb-8">
@@ -172,7 +172,7 @@ const NotFound: React.FC = () => {
           </defs>
         </svg>
       </div>
-    </section>
+    </main>
   );
 };
 
