@@ -2,15 +2,18 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { GraduationCap, School, Calendar } from 'lucide-react';
 import SectionHeading from './ui/SectionHeading';
-import GlassCard from './ui/GlassCard';
+import PixelCard from './PixelCard';
 import { educationData } from '../data/education';
+import { useTheme } from '../context/useTheme';
 
 const Education: React.FC = () => {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const item = educationData[0];
   if (!item) return null;
 
   return (
-    <section id="education" className="py-24 bg-muted/40 dark:bg-muted/20 overflow-x-clip">
+    <section id="education" className="py-24 bg-muted/20 dark:bg-white/[0.02] overflow-x-clip">
       <div className="container mx-auto px-4 sm:px-6">
         <SectionHeading
           title="Education"
@@ -25,14 +28,33 @@ const Education: React.FC = () => {
             viewport={{ once: true }}
             transition={{ duration: 0.4 }}
           >
-            <GlassCard className="p-6 sm:p-8" hover={false}>
+            <PixelCard
+              colors={isDark ? ['#f8fafc', '#f1f5f9', '#cbd5e1'] : ['#7e22ce', '#6366f1', '#94a3b8']}
+              glowColor={isDark ? '#cbd5e1' : '#7e22ce'}
+              shape="square"
+              origin="center"
+              gap={5}
+              pixelSize={2}
+              speed={35}
+              revealDuration={600}
+              spotlight={0.5}
+              glow={0.5}
+              opacity={0.35}
+              fade={0.7}
+              trigger="hover"
+              radius={24}
+              clickPulse
+              intro
+              theme={isDark ? 'dark' : 'light'}
+              className="!w-full !h-auto !block p-6 sm:p-8"
+            >
               <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
                 <div className="flex items-center gap-3">
                   <div className="p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/20 shrink-0">
                     <GraduationCap className="text-purple-600 dark:text-purple-400" size={22} />
                   </div>
                   <div>
-                    <h3 className="text-xl sm:text-2xl font-bold text-card-foreground">
+                    <h3 className="font-editorial text-xl sm:text-2xl font-semibold tracking-tight text-card-foreground">
                       {item.degree}
                     </h3>
                     <div className="flex items-center gap-2 text-sm text-purple-700 dark:text-purple-300 font-medium mt-0.5">
@@ -70,7 +92,7 @@ const Education: React.FC = () => {
                   </li>
                 ))}
               </ul>
-            </GlassCard>
+            </PixelCard>
           </motion.div>
         </div>
       </div>

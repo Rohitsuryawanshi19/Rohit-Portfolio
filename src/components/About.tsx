@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import SectionHeading from './ui/SectionHeading';
-import GlassCard from './ui/GlassCard';
+import TiltCardGrid, { TiltCard } from './TiltCardGrid';
 import { Eye, Server, Activity, ShieldCheck } from 'lucide-react';
 import { profile, type AboutProofCard } from '../data/profile';
 
@@ -14,7 +14,7 @@ const proofIconMap: Record<AboutProofCard['id'], React.ElementType> = {
 
 const About: React.FC = () => {
   return (
-    <section id="about" className="py-24 bg-background border-t border-border/60 overflow-x-clip">
+    <section id="about" className="py-24 bg-transparent border-t border-border/60 overflow-x-clip">
       <div className="container mx-auto px-6">
         <div className="grid lg:grid-cols-2 gap-14 items-center">
           <motion.div
@@ -33,7 +33,7 @@ const About: React.FC = () => {
             </div>
           </motion.div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <TiltCardGrid>
             {profile.aboutProofCards.map((item, i) => {
               const Icon = proofIconMap[item.id];
               return (
@@ -44,21 +44,21 @@ const About: React.FC = () => {
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.06 }}
                 >
-                  <GlassCard className="p-7 h-full">
+                  <TiltCard className="p-7">
                     <div className="p-3 bg-purple-500/10 border border-purple-500/20 rounded-xl w-fit mb-4">
                       <Icon className="text-purple-600 dark:text-purple-400" size={24} />
                     </div>
-                    <h3 className="text-lg font-bold text-card-foreground mb-2">
+                    <h3 className="font-editorial text-lg font-semibold tracking-tight text-card-foreground mb-2">
                       {item.title}
                     </h3>
                     <p className="text-muted-foreground text-sm font-mono leading-relaxed">
                       {item.proof}
                     </p>
-                  </GlassCard>
+                  </TiltCard>
                 </motion.div>
               );
             })}
-          </div>
+          </TiltCardGrid>
         </div>
       </div>
     </section>

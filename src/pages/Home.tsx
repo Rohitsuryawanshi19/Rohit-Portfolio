@@ -63,7 +63,7 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="bg-background text-foreground selection:bg-purple-500/30">
+    <div className="bg-transparent text-foreground selection:bg-purple-500/30">
       <a
         href="#main-content"
         className="no-print sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-foreground focus:text-background focus:font-semibold focus:shadow-lg"

@@ -11,6 +11,7 @@ import NotFound from './src/pages/NotFound.tsx';
 import CommandPalette from './src/components/CommandPalette.tsx';
 import { ThemeProvider } from './src/context/ThemeContext.tsx';
 import { useTheme } from './src/context/useTheme.ts';
+import BlinkingDots from './src/components/BlinkingDots.tsx';
 
 const ProjectDetail = lazy(() => import('./src/pages/ProjectDetail.tsx'));
 const Resume = lazy(() => import('./src/pages/Resume.tsx'));
@@ -27,7 +28,20 @@ const AppContent: React.FC = () => {
   return (
     <MotionConfig reducedMotion="user">
       <Router>
-        <div className="min-h-screen font-sans bg-background transition-colors duration-300">
+        <BlinkingDots
+          coverage={0.76}
+          jitter={0.41000000000000003}
+          dotSize={1.1500000000000001}
+          colorFrom="#9f00cc"
+          colorTo="#c401ff"
+          backgroundColor={theme === 'dark' ? '#000000' : '#f7f7fb'}
+          driftSpeed={0.04}
+          driftAngle={211}
+          vignette={0.07}
+          brightness={theme === 'dark' ? 0.55 : 0.35}
+          cursorInteraction={false}
+        />
+        <div className="relative z-10 min-h-screen font-sans bg-transparent transition-colors duration-300">
           <Suspense fallback={<RouteFallback />}>
             <Routes>
               <Route path="/" element={<Home />} />

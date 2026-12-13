@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import SectionHeading from './ui/SectionHeading';
-import GlassCard from './ui/GlassCard';
+import HoloCard from './HoloCard';
 import { skillCategories } from '../data/skills';
 import { projects } from '../data/projects';
 import { getShortProjectName, normalizeTechName } from '../lib/tech';
@@ -36,7 +36,7 @@ const Skills: React.FC<SkillsProps> = ({ selectedSkill, onSkillSelect }) => {
   const normalizedSelected = selectedSkill ? normalizeTechName(selectedSkill) : null;
 
   return (
-    <section id="skills" className="py-24 bg-muted/40 dark:bg-muted/20 overflow-x-clip">
+    <section id="skills" className="py-24 bg-muted/20 dark:bg-white/[0.02] overflow-x-clip">
       <div className="container mx-auto px-4 sm:px-6">
         <SectionHeading
           title="Technical Skills"
@@ -53,11 +53,19 @@ const Skills: React.FC<SkillsProps> = ({ selectedSkill, onSkillSelect }) => {
               viewport={{ once: true }}
               transition={{ delay: idx * 0.06 }}
             >
-              <GlassCard
+              <HoloCard
+                preset="bursts"
                 overflowVisible
-                className="p-7 h-full border-t-2 border-t-purple-500/30"
+                radius={16}
+                tiltMax={8}
+                hoverScale={1.02}
+                intensity={0.55}
+                glare={0.35}
+                edgeSparkle={0.6}
+                shadow={false}
+                className="border border-border border-t-2 border-t-purple-500/40 bg-card/85 dark:bg-card/75 backdrop-blur-md p-7"
               >
-                <h3 className="text-lg font-bold text-card-foreground mb-5 pb-3.5 border-b border-border">
+                <h3 className="font-editorial text-lg font-semibold tracking-tight text-card-foreground mb-5 pb-3.5 border-b border-border">
                   {category.title}
                 </h3>
                 <div className="flex flex-wrap gap-2.5">
@@ -106,7 +114,7 @@ const Skills: React.FC<SkillsProps> = ({ selectedSkill, onSkillSelect }) => {
                     );
                   })}
                 </div>
-              </GlassCard>
+              </HoloCard>
             </motion.div>
           ))}
         </div>

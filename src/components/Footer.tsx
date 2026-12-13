@@ -10,7 +10,7 @@ const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="no-print py-12 border-t border-border bg-background">
+    <footer className="no-print py-12 border-t border-border bg-transparent">
       <div className="container mx-auto px-6">
         <div className="flex flex-col md:flex-row justify-between items-center gap-8">
           <a href="#home" aria-label="Back to top">

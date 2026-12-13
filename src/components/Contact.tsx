@@ -185,7 +185,7 @@ const Contact: React.FC = () => {
   const isFormDisabled = !isFormConfigured || isSubmitting || cooldownSeconds > 0;
 
   return (
-    <section id="contact" className="py-24 bg-muted/40 dark:bg-muted/20 overflow-x-clip">
+    <section id="contact" className="py-24 bg-muted/20 dark:bg-white/[0.02] overflow-x-clip">
       <div className="container mx-auto px-4 sm:px-6">
         <SectionHeading
           title="Let's build something together"

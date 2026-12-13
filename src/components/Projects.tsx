@@ -334,7 +334,7 @@ const Projects: React.FC<ProjectsProps> = ({ selectedSkill = null, onSelectSkill
   };
 
   return (
-    <section id="projects" className="py-24 bg-background overflow-x-clip">
+    <section id="projects" className="py-24 bg-transparent overflow-x-clip">
       <div className="container mx-auto px-4 sm:px-6">
         <SectionHeading
           title="Featured Projects"

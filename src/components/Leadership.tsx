@@ -7,7 +7,7 @@ import { leadershipRoles, hackathons } from '../data/leadership';
 
 const Leadership: React.FC = () => {
   return (
-    <section id="leadership" className="py-24 bg-background overflow-x-clip">
+    <section id="leadership" className="py-24 bg-transparent overflow-x-clip">
       <div className="container mx-auto px-4 sm:px-6">
         <SectionHeading
           title="Leadership & Hackathons"

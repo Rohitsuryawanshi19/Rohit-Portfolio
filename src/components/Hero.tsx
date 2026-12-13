@@ -8,12 +8,21 @@ import TechText from './TechText';
 import ThreeDLetterSwap from './ThreeDLetterSwap';
 import GlyphLottery from './GlyphLottery';
 import LuminousType from './LuminousType';
+import StarBorder from './StarBorder';
+import GlassIcons, { type GlassIconsItem } from './GlassIcons';
 
 const socialIconMap: Record<SocialLink['label'], React.ElementType> = {
   GitHub: Github,
   LinkedIn: Linkedin,
   X: Twitter,
   Email: Mail,
+};
+
+const socialColorMap: Record<SocialLink['label'], string> = {
+  GitHub: 'graphite',
+  LinkedIn: 'blue',
+  X: 'indigo',
+  Email: 'purple',
 };
 
 const Hero: React.FC = () => {
@@ -31,6 +40,16 @@ const Hero: React.FC = () => {
 
   const isDark = theme === 'dark';
   const fullName = `${profile.firstName} ${profile.lastName}`;
+  const socialGlassItems: GlassIconsItem[] = profile.socials.map((social) => {
+    const Icon = socialIconMap[social.label];
+    return {
+      icon: <Icon />,
+      color: socialColorMap[social.label],
+      label: social.label,
+      href: social.href,
+      target: social.label === 'Email' ? undefined : '_blank',
+    };
+  });
 
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
@@ -39,14 +58,8 @@ const Hero: React.FC = () => {
   return (
     <section
       id="home"
-      className="relative min-h-screen flex items-center justify-center pt-24 pb-16 overflow-hidden bg-background"
+      className="relative min-h-screen flex items-center justify-center pt-24 pb-16 overflow-hidden bg-transparent"
     >
-      {/* Subtle architectural background */}
-      <div className="absolute inset-0 z-0 pointer-events-none">
-        <div className="absolute inset-0 bg-[radial-gradient(hsl(var(--foreground)/0.07)_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_65%_65%_at_50%_45%,#000_55%,transparent_100%)]" />
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-600/10 dark:bg-purple-600/20 rounded-full blur-[120px]" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-600/10 dark:bg-blue-600/20 rounded-full blur-[120px]" />
-      </div>
 
       <div className="container mx-auto px-4 sm:px-6 relative z-10">
         <div className="flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-10">
@@ -120,55 +133,103 @@ const Hero: React.FC = () => {
             />
 
             <div className="flex flex-wrap justify-center lg:justify-start gap-3 sm:gap-4 mb-10">
-              <motion.a
+              <StarBorder
+                as="a"
                 href={profile.resumePath}
                 download={profile.resumeDownloadName}
                 onClick={() => trackEvent('resume_download', { location: 'hero' })}
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-                className="px-7 py-3.5 bg-foreground text-background rounded-full font-bold flex items-center gap-2 hover:bg-purple-600 hover:text-white transition-colors"
+                color={isDark ? '#ffffff' : '#7e22ce'}
+                trailColor={isDark ? '#ffffff' : '#7e22ce'}
+                duration={4}
+                direction="clockwise"
+                stars={1}
+                trailLength={0.3}
+                thickness={1}
+                radius={12}
+                glow={0.6}
+                hover="lap"
+                sparkle={false}
+                clickPulse
+                theme={isDark ? 'dark' : 'light'}
+                backgroundColor={isDark ? '#12101c' : '#18181b'}
+                textColor="#fafafa"
+                className="font-bold px-7 py-3.5"
               >
                 Download Resume <Download size={18} />
-              </motion.a>
-              <motion.button
+              </StarBorder>
+              <StarBorder
+                as="button"
                 type="button"
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
                 onClick={() => scrollToSection('projects')}
-                className="px-7 py-3.5 bg-purple-500/10 text-purple-700 dark:text-purple-200 border border-purple-500/30 rounded-full font-bold flex items-center gap-2 hover:bg-purple-500/20 transition-colors"
+                color={isDark ? '#ffffff' : '#7e22ce'}
+                trailColor={isDark ? '#ffffff' : '#7e22ce'}
+                duration={4}
+                direction="clockwise"
+                stars={1}
+                trailLength={0.3}
+                thickness={1}
+                radius={12}
+                glow={0.6}
+                hover="lap"
+                sparkle={false}
+                clickPulse
+                theme={isDark ? 'dark' : 'light'}
+                backgroundColor={isDark ? '#1a102b' : '#f3e8ff'}
+                textColor={isDark ? '#e9d5ff' : '#6b21a8'}
+                className="font-bold px-7 py-3.5"
               >
                 View Projects <FolderGit2 size={18} />
-              </motion.button>
-              <motion.button
+              </StarBorder>
+              <StarBorder
+                as="button"
                 type="button"
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
                 onClick={() => scrollToSection('contact')}
-                className="px-7 py-3.5 bg-card text-card-foreground border border-border rounded-full font-bold flex items-center gap-2 hover:border-purple-500/50 transition-colors"
+                color={isDark ? '#ffffff' : '#7e22ce'}
+                trailColor={isDark ? '#ffffff' : '#7e22ce'}
+                duration={4}
+                direction="clockwise"
+                stars={1}
+                trailLength={0.3}
+                thickness={1}
+                radius={12}
+                glow={0.6}
+                hover="lap"
+                sparkle={false}
+                clickPulse
+                theme={isDark ? 'dark' : 'light'}
+                backgroundColor={isDark ? '#0c0c0f' : '#ffffff'}
+                textColor={isDark ? '#fafafa' : '#18181b'}
+                className="font-bold px-7 py-3.5"
               >
                 Contact <ArrowRight size={18} />
-              </motion.button>
+              </StarBorder>
             </div>
 
-            <div className="flex justify-center lg:justify-start gap-4">
-              {profile.socials.map((social, i) => {
-                const Icon = socialIconMap[social.label];
-                return (
-                  <motion.a
-                    key={social.label}
-                    href={social.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={social.label}
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2 + i * 0.06 }}
-                    className="p-3 rounded-full bg-card border border-border text-muted-foreground hover:text-foreground hover:border-purple-500/50 transition-colors"
-                  >
-                    <Icon size={22} />
-                  </motion.a>
-                );
-              })}
+            <div className="flex justify-center lg:justify-start pb-4">
+              <GlassIcons
+                items={socialGlassItems}
+                size={52}
+                gap={22}
+                columns={4}
+                roundness={1}
+                refraction={0.8}
+                bevel={0.6}
+                dispersion={0}
+                frost={0.2}
+                shine={0.85}
+                tint={isDark ? '#dfdfdf' : '#ffffff'}
+                tintOpacity={0.2}
+                iconColor={isDark ? '#ffffff' : '#18181b'}
+                plate="circle"
+                tilt={30}
+                spread={0.12}
+                hover="press"
+                parallax={1}
+                labels="hover"
+                intro={true}
+                theme={isDark ? 'dark' : 'light'}
+                className="!mx-auto lg:!mx-0"
+              />
             </div>
           </motion.div>
 

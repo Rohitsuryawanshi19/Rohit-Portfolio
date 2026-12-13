@@ -24,7 +24,7 @@ const SectionHeading: React.FC<SectionHeadingProps> = ({ title, subtitle, align 
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.1 }}
-          className="text-lg text-muted-foreground max-w-2xl"
+          className={`text-lg text-muted-foreground max-w-2xl ${align === 'center' ? 'mx-auto' : ''}`}
         >
           {subtitle}
         </motion.p>
