@@ -3,6 +3,8 @@ import { motion } from 'framer-motion';
 import { Github, Linkedin, Mail, Twitter, ArrowRight, Download, FolderGit2 } from 'lucide-react';
 import { profile, type SocialLink } from '../data/profile';
 import { trackEvent } from '../lib/analytics';
+import { useTheme } from '../context/useTheme';
+import TechText from './TechText';
 
 const socialIconMap: Record<SocialLink['label'], React.ElementType> = {
   GitHub: Github,
@@ -12,9 +14,23 @@ const socialIconMap: Record<SocialLink['label'], React.ElementType> = {
 };
 
 const Hero: React.FC = () => {
+  const { theme } = useTheme();
   const [titleIndex, setTitleIndex] = useState(0);
   const [displayText, setDisplayText] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : true
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const update = () => setIsDesktop(mq.matches);
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  const isDark = theme === 'dark';
+  const fullName = `${profile.firstName} ${profile.lastName}`;
 
   useEffect(() => {
     const currentTitle = profile.roles[titleIndex];
@@ -72,11 +88,33 @@ const Hero: React.FC = () => {
               <span>{profile.availability}</span>
             </div>
 
-            <h1 className="text-[2.1rem] leading-[1.08] sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tighter text-foreground mb-3">
-              {profile.firstName}{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-700 to-blue-600 dark:from-purple-400 dark:to-blue-400">
-                {profile.lastName}
-              </span>
+            <h1 className="text-foreground mb-1 sm:mb-2">
+              <span className="sr-only">{fullName}</span>
+              <div
+                className="relative w-full h-[92px] sm:h-[120px] md:h-[132px] lg:h-[144px] lg:-ml-4 lg:w-[calc(100%+1rem)] -mt-3 -mb-1 sm:-mt-4 sm:mb-0"
+                aria-hidden="true"
+              >
+                <TechText
+                  text={fullName}
+                  fontWeight={600}
+                  fontSize={150}
+                  color="currentColor"
+                  accentColor={isDark ? '#c084fc' : '#7e22ce'}
+                  gradientRange={{
+                    start: profile.firstName.length + 1,
+                    colors: isDark ? ['#c084fc', '#60a5fa'] : ['#7e22ce', '#2563eb'],
+                  }}
+                  align={isDesktop ? 'left' : 'center'}
+                  reveal="letter"
+                  dashLength={4}
+                  dashGap={2}
+                  specks={15}
+                  intro="none"
+                  introDuration={2}
+                  clickKick
+                  guides={false}
+                />
+              </div>
             </h1>
 
             <p className="text-lg sm:text-xl font-semibold tracking-tight text-foreground mb-2">
