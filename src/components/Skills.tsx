@@ -36,8 +36,8 @@ const Skills: React.FC<SkillsProps> = ({ selectedSkill, onSkillSelect }) => {
   const normalizedSelected = selectedSkill ? normalizeTechName(selectedSkill) : null;
 
   return (
-    <section id="skills" className="py-24 bg-muted/40 dark:bg-muted/20">
-      <div className="container mx-auto px-6">
+    <section id="skills" className="py-24 bg-muted/40 dark:bg-muted/20 overflow-x-clip">
+      <div className="container mx-auto px-4 sm:px-6">
         <SectionHeading
           title="Technical Skills"
           subtitle="Core languages, frameworks, and tools — click any highlighted skill to filter matching projects."
@@ -97,7 +97,7 @@ const Skills: React.FC<SkillsProps> = ({ selectedSkill, onSkillSelect }) => {
                         {tooltipText && (
                           <div
                             role="tooltip"
-                            className="pointer-events-none opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-all duration-150 absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 rounded-md bg-foreground text-background text-[11px] font-mono whitespace-nowrap shadow-lg z-30"
+                            className="pointer-events-none opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-all duration-150 absolute bottom-full left-0 sm:left-1/2 sm:-translate-x-1/2 mb-2 px-2.5 py-1 rounded-md bg-foreground text-background text-[11px] font-mono max-w-[240px] sm:max-w-none sm:whitespace-nowrap shadow-lg z-30"
                           >
                             {tooltipText}
                           </div>

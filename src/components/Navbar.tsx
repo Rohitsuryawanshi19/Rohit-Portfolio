@@ -126,7 +126,7 @@ const Navbar: React.FC = () => {
           : 'py-5 bg-transparent'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
         <a
           href="#home"
           aria-label="Rohit Suryawanshi Home"

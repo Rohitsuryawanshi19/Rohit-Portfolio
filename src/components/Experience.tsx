@@ -7,7 +7,7 @@ import { experiences } from '../data/experience';
 
 const Experience: React.FC = () => {
   return (
-    <section id="experience" className="py-24 bg-muted/40 dark:bg-muted/20">
+    <section id="experience" className="py-24 bg-muted/40 dark:bg-muted/20 overflow-x-clip">
       <div className="container mx-auto px-6">
         <SectionHeading
           title="Experience"

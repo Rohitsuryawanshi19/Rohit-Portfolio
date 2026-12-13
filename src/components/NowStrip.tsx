@@ -7,7 +7,7 @@ const NowStrip: React.FC = () => {
   return (
     <section
       aria-label="Currently building"
-      className="py-10 bg-muted/35 dark:bg-muted/15 border-y border-border/70"
+      className="py-10 bg-muted/35 dark:bg-muted/15 border-y border-border/70 overflow-x-clip"
     >
       <div className="container mx-auto px-6">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-5">

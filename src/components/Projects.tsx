@@ -334,20 +334,20 @@ const Projects: React.FC<ProjectsProps> = ({ selectedSkill = null, onSelectSkill
   };
 
   return (
-    <section id="projects" className="py-24 bg-background">
-      <div className="container mx-auto px-6">
+    <section id="projects" className="py-24 bg-background overflow-x-clip">
+      <div className="container mx-auto px-4 sm:px-6">
         <SectionHeading
           title="Featured Projects"
           subtitle="Production-focused systems across computer vision, real-time ML, and full-stack web engineering."
         />
 
         {/* Filter Tabs, Skill Chip & Optional GitHub Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 mb-10">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 max-w-full">
             <div
               role="tablist"
               aria-label="Filter projects by category"
-              className="inline-flex items-center gap-1.5 p-1 rounded-full bg-foreground/5 border border-border"
+              className="inline-flex max-w-full flex-wrap items-center gap-1 p-1 rounded-full bg-foreground/5 border border-border"
             >
               {FILTER_TABS.map((tab) => {
                 const active = activeTab === tab;
@@ -358,7 +358,7 @@ const Projects: React.FC<ProjectsProps> = ({ selectedSkill = null, onSelectSkill
                     role="tab"
                     aria-selected={active}
                     onClick={() => setActiveTab(tab)}
-                    className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all ${
+                    className={`px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all ${
                       active
                         ? 'bg-gradient-to-r from-purple-600 to-blue-600 text-white shadow'
                         : 'text-muted-foreground hover:text-foreground'
@@ -388,10 +388,10 @@ const Projects: React.FC<ProjectsProps> = ({ selectedSkill = null, onSelectSkill
               href={profile.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-foreground/5 border border-border text-xs font-mono text-muted-foreground hover:text-foreground hover:border-purple-500/40 transition-colors"
+              className="inline-flex max-w-full items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-foreground/5 border border-border text-[11px] sm:text-xs font-mono text-muted-foreground hover:text-foreground hover:border-purple-500/40 transition-colors"
             >
-              <FolderGit2 size={14} className="text-purple-600 dark:text-purple-400" />
-              <span>GitHub: {publicRepos} public repositories</span>
+              <FolderGit2 size={14} className="text-purple-600 dark:text-purple-400 shrink-0" />
+              <span>GitHub: {publicRepos} public repos</span>
             </a>
           )}
         </div>
@@ -478,7 +478,7 @@ const Projects: React.FC<ProjectsProps> = ({ selectedSkill = null, onSelectSkill
                   href={repo.htmlUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-xl border border-border bg-card/80 p-3.5 hover:border-purple-500/40 transition-colors flex flex-col justify-between gap-2"
+                  className="min-w-0 rounded-xl border border-border bg-card/80 p-3.5 hover:border-purple-500/40 transition-colors flex flex-col justify-between gap-2"
                 >
                   <span className="text-xs font-bold text-card-foreground truncate">
                     {repo.name}

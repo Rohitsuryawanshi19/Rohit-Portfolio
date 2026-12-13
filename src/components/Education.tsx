@@ -10,8 +10,8 @@ const Education: React.FC = () => {
   if (!item) return null;
 
   return (
-    <section id="education" className="py-24 bg-muted/40 dark:bg-muted/20">
-      <div className="container mx-auto px-6">
+    <section id="education" className="py-24 bg-muted/40 dark:bg-muted/20 overflow-x-clip">
+      <div className="container mx-auto px-4 sm:px-6">
         <SectionHeading
           title="Education"
           subtitle="Academic foundation in Computer Science Engineering."

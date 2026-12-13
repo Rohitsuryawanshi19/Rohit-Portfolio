@@ -14,7 +14,7 @@ const proofIconMap: Record<AboutProofCard['id'], React.ElementType> = {
 
 const About: React.FC = () => {
   return (
-    <section id="about" className="py-24 bg-background border-t border-border/60">
+    <section id="about" className="py-24 bg-background border-t border-border/60 overflow-x-clip">
       <div className="container mx-auto px-6">
         <div className="grid lg:grid-cols-2 gap-14 items-center">
           <motion.div

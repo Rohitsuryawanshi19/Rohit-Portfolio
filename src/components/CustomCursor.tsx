@@ -8,11 +8,12 @@ const CustomCursor = () => {
     typeof window !== 'undefined' && window.matchMedia(FINE_POINTER_QUERY).matches
   );
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [hasMoved, setHasMoved] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
 
   const springConfig = { damping: 25, stiffness: 150 };
-  const cursorX = useSpring(0, springConfig);
-  const cursorY = useSpring(0, springConfig);
+  const cursorX = useSpring(-100, springConfig);
+  const cursorY = useSpring(-100, springConfig);
 
   useEffect(() => {
     const media = window.matchMedia(FINE_POINTER_QUERY);
@@ -25,6 +26,7 @@ const CustomCursor = () => {
     if (!enabled) return;
 
     const moveMouse = (e: MouseEvent) => {
+      if (!hasMoved) setHasMoved(true);
       cursorX.set(e.clientX - 16);
       cursorY.set(e.clientY - 16);
       setMousePosition({ x: e.clientX, y: e.clientY });
@@ -48,9 +50,9 @@ const CustomCursor = () => {
       window.removeEventListener('mousemove', moveMouse);
       window.removeEventListener('mouseover', handleHover);
     };
-  }, [enabled, cursorX, cursorY]);
+  }, [enabled, hasMoved, cursorX, cursorY]);
 
-  if (!enabled) return null;
+  if (!enabled || !hasMoved) return null;
 
   return (
     <>

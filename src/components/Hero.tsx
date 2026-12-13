@@ -56,23 +56,23 @@ const Hero: React.FC = () => {
         <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-600/10 dark:bg-blue-600/20 rounded-full blur-[120px]" />
       </div>
 
-      <div className="container mx-auto px-6 relative z-10">
+      <div className="container mx-auto px-4 sm:px-6 relative z-10">
         <div className="flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-10">
           {/* Left Side - Text Content */}
           <motion.div
             initial={{ opacity: 0, x: -24 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5 }}
-            className="flex-1 text-center lg:text-left"
+            className="w-full min-w-0 flex-1 text-center lg:text-left"
           >
-            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 mb-6 text-xs sm:text-sm font-medium text-purple-700 dark:text-purple-300 bg-purple-500/10 rounded-full border border-purple-500/25">
+            <div className="inline-flex max-w-full items-center gap-2 px-3.5 sm:px-4 py-1.5 mb-6 text-xs sm:text-sm font-medium text-purple-700 dark:text-purple-300 bg-purple-500/10 rounded-full border border-purple-500/25">
               {profile.openToWork && (
                 <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
               )}
               <span>{profile.availability}</span>
             </div>
 
-            <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tighter text-foreground mb-3">
+            <h1 className="text-[2.1rem] leading-[1.08] sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tighter text-foreground mb-3">
               {profile.firstName}{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-700 to-blue-600 dark:from-purple-400 dark:to-blue-400">
                 {profile.lastName}
@@ -95,11 +95,11 @@ const Hero: React.FC = () => {
             </p>
 
             {/* Proof Chips */}
-            <div className="flex flex-wrap justify-center lg:justify-start gap-2.5 mb-8">
+            <div className="flex flex-wrap justify-center lg:justify-start gap-2 sm:gap-2.5 mb-8">
               {profile.highlights.map((item) => (
                 <span
                   key={item}
-                  className="px-3.5 py-1.5 text-xs sm:text-sm font-mono bg-card border border-border rounded-full text-card-foreground shadow-sm dark:shadow-none"
+                  className="max-w-full px-3 sm:px-3.5 py-1.5 text-[11px] sm:text-sm font-mono bg-card border border-border rounded-full text-card-foreground shadow-sm dark:shadow-none"
                 >
                   {item}
                 </span>
@@ -189,7 +189,7 @@ const Hero: React.FC = () => {
                       height={360}
                       fetchPriority="high"
                       decoding="async"
-                      className="w-72 h-72 sm:w-80 sm:h-80 md:w-[340px] md:h-[340px] lg:w-[360px] lg:h-[360px] rounded-full object-cover object-top"
+                      className="w-64 h-64 sm:w-80 sm:h-80 md:w-[340px] md:h-[340px] lg:w-[360px] lg:h-[360px] rounded-full object-cover object-top"
                     />
                   </picture>
                 </div>

@@ -185,16 +185,16 @@ const Contact: React.FC = () => {
   const isFormDisabled = !isFormConfigured || isSubmitting || cooldownSeconds > 0;
 
   return (
-    <section id="contact" className="py-24 bg-muted/40 dark:bg-muted/20">
-      <div className="container mx-auto px-6">
+    <section id="contact" className="py-24 bg-muted/40 dark:bg-muted/20 overflow-x-clip">
+      <div className="container mx-auto px-4 sm:px-6">
         <SectionHeading
           title="Let's build something together"
           subtitle={profile.availability}
           align="center"
         />
 
-        <div className="grid lg:grid-cols-3 gap-12 max-w-6xl mx-auto">
-          <div className="space-y-4">
+        <div className="grid lg:grid-cols-3 gap-8 lg:gap-12 max-w-6xl mx-auto">
+          <div className="space-y-4 min-w-0">
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               whileInView={{ opacity: 1, x: 0 }}
@@ -321,7 +321,7 @@ const Contact: React.FC = () => {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="lg:col-span-2"
+            className="lg:col-span-2 min-w-0"
           >
             <GlassCard className="p-8" hover={false}>
               {!isFormConfigured && (
