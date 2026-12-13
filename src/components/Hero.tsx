@@ -6,6 +6,8 @@ import { trackEvent } from '../lib/analytics';
 import { useTheme } from '../context/useTheme';
 import TechText from './TechText';
 import ThreeDLetterSwap from './ThreeDLetterSwap';
+import GlyphLottery from './GlyphLottery';
+import LuminousType from './LuminousType';
 
 const socialIconMap: Record<SocialLink['label'], React.ElementType> = {
   GitHub: Github,
@@ -59,7 +61,10 @@ const Hero: React.FC = () => {
               {profile.openToWork && (
                 <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
               )}
-              <span>{profile.availability}</span>
+              <GlyphLottery
+                text={profile.availability}
+                accentColor={isDark ? '#c084fc' : '#7e22ce'}
+              />
             </div>
 
             <h1 className="text-foreground mb-1 sm:mb-2">
@@ -103,9 +108,16 @@ const Hero: React.FC = () => {
               />
             </div>
 
-            <p className="max-w-2xl text-base sm:text-lg text-muted-foreground mb-8 leading-relaxed lg:mx-0 mx-auto">
-              {profile.summary}
-            </p>
+            <LuminousType
+              text={profile.summary}
+              coreColor={isDark ? '#f7f7f7' : '#13131a'}
+              tint={isDark ? '#B19EEF' : '#7e22ce'}
+              baseOpacity={isDark ? 0.56 : 0.68}
+              radiusPx={135}
+              follow={0.5}
+              trail={0.5}
+              className="max-w-2xl font-editorial text-lg sm:text-[1.25rem] font-normal tracking-[-0.01em] text-muted-foreground mb-8 leading-relaxed lg:mx-0 mx-auto"
+            />
 
             <div className="flex flex-wrap justify-center lg:justify-start gap-3 sm:gap-4 mb-10">
               <motion.a

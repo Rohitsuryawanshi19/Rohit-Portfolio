@@ -31,6 +31,7 @@ module.exports = {
       },
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
+        editorial: ['Outfit', 'sans-serif'],
         mono: ['Space Mono', 'monospace'],
       },
       animation: {

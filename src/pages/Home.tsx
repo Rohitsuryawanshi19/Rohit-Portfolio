@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import Navbar from '../components/Navbar';
 import Hero from '../components/Hero';
-import CustomCursor from '../components/CustomCursor';
+import DitherCursor from '../components/DitherCursor';
 import LoadingScreen from '../components/LoadingScreen';
 import { normalizeTechName } from '../lib/tech';
 
@@ -77,7 +77,14 @@ export default function Home() {
 
       {!isLoading && (
         <>
-          <CustomCursor />
+          <DitherCursor
+            ditherSize={5}
+            radius={0.04}
+            exponent={0.5}
+            decay={0.019000000000000003}
+            intensity={0.6}
+            color="#8e01ff"
+          />
           <header className="no-print">
             <Navbar />
           </header>
