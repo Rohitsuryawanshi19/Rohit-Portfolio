@@ -5,6 +5,7 @@ import { profile, type SocialLink } from '../data/profile';
 import { trackEvent } from '../lib/analytics';
 import { useTheme } from '../context/useTheme';
 import TechText from './TechText';
+import ThreeDLetterSwap from './ThreeDLetterSwap';
 
 const socialIconMap: Record<SocialLink['label'], React.ElementType> = {
   GitHub: Github,
@@ -15,9 +16,6 @@ const socialIconMap: Record<SocialLink['label'], React.ElementType> = {
 
 const Hero: React.FC = () => {
   const { theme } = useTheme();
-  const [titleIndex, setTitleIndex] = useState(0);
-  const [displayText, setDisplayText] = useState('');
-  const [isDeleting, setIsDeleting] = useState(false);
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : true
   );
@@ -31,30 +29,6 @@ const Hero: React.FC = () => {
 
   const isDark = theme === 'dark';
   const fullName = `${profile.firstName} ${profile.lastName}`;
-
-  useEffect(() => {
-    const currentTitle = profile.roles[titleIndex];
-
-    if (!isDeleting && displayText === currentTitle) {
-      const pauseTimeout = setTimeout(() => setIsDeleting(true), 1800);
-      return () => clearTimeout(pauseTimeout);
-    }
-
-    if (isDeleting && displayText === '') {
-      setIsDeleting(false);
-      setTitleIndex((prev) => (prev + 1) % profile.roles.length);
-      return;
-    }
-
-    const speed = isDeleting ? 45 : 90;
-    const timeout = setTimeout(() => {
-      setDisplayText(
-        currentTitle.substring(0, isDeleting ? displayText.length - 1 : displayText.length + 1)
-      );
-    }, speed);
-
-    return () => clearTimeout(timeout);
-  }, [displayText, isDeleting, titleIndex]);
 
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
@@ -117,32 +91,21 @@ const Hero: React.FC = () => {
               </div>
             </h1>
 
-            <p className="text-lg sm:text-xl font-semibold tracking-tight text-foreground mb-2">
-              {profile.headline}
-            </p>
-
-            <div className="h-9 mb-5">
-              <p className="text-xl md:text-2xl font-mono text-muted-foreground">
-                {displayText}
-                <span className="animate-pulse motion-reduce:animate-none" aria-hidden="true">|</span>
-              </p>
+            <div className="min-h-[2.75rem] sm:min-h-[3.25rem] mt-1 mb-6">
+              <ThreeDLetterSwap
+                items={profile.roles}
+                intervalMs={2800}
+                staggerInterval={0.025}
+                flipDirection="top"
+                blur
+                blurAmount={4}
+                className="text-2xl sm:text-3xl md:text-4xl font-mono font-medium tracking-tight text-muted-foreground"
+              />
             </div>
 
-            <p className="max-w-2xl text-base sm:text-lg text-muted-foreground mb-6 leading-relaxed lg:mx-0 mx-auto">
+            <p className="max-w-2xl text-base sm:text-lg text-muted-foreground mb-8 leading-relaxed lg:mx-0 mx-auto">
               {profile.summary}
             </p>
-
-            {/* Proof Chips */}
-            <div className="flex flex-wrap justify-center lg:justify-start gap-2 sm:gap-2.5 mb-8">
-              {profile.highlights.map((item) => (
-                <span
-                  key={item}
-                  className="max-w-full px-3 sm:px-3.5 py-1.5 text-[11px] sm:text-sm font-mono bg-card border border-border rounded-full text-card-foreground shadow-sm dark:shadow-none"
-                >
-                  {item}
-                </span>
-              ))}
-            </div>
 
             <div className="flex flex-wrap justify-center lg:justify-start gap-3 sm:gap-4 mb-10">
               <motion.a
