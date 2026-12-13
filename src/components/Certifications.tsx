@@ -1,63 +1,131 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useMemo } from 'react';
 import SectionHeading from './ui/SectionHeading';
-import GlassCard from './ui/GlassCard';
-import { Award, ExternalLink } from 'lucide-react';
-import { certifications } from '../data/certifications';
+import CircularGallery, { type GalleryItem } from './CircularGallery';
+import { certifications, type CertificationItem } from '../data/certifications';
+import { useTheme } from '../context/useTheme';
+
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function wrapLines(text: string, maxChars: number): string[] {
+  const words = text.split(' ');
+  const lines: string[] = [];
+  let current = '';
+  for (const word of words) {
+    if ((current + ' ' + word).trim().length <= maxChars) {
+      current = (current + ' ' + word).trim();
+    } else {
+      if (current) lines.push(current);
+      current = word;
+    }
+  }
+  if (current) lines.push(current);
+  return lines.slice(0, 4);
+}
+
+function makeCertificateCardDataUri(
+  cert: CertificationItem,
+  index: number,
+  isDark: boolean
+): string {
+  const bg1 = isDark ? '#141122' : '#ffffff';
+  const bg2 = isDark ? '#0a0912' : '#f4f2fb';
+  const stroke = isDark ? '#a855f7' : '#7e22ce';
+  const accent2 = isDark ? '#60a5fa' : '#2563eb';
+  const titleColor = isDark ? '#f8fafc' : '#13131a';
+  const subColor = isDark ? '#c084fc' : '#6b21a8';
+  const mutedColor = isDark ? '#94a3b8' : '#64748b';
+
+  const lines = wrapLines(cert.title, 20);
+  const titleTspans = lines
+    .map(
+      (line, idx) =>
+        `<tspan x="56" dy="${idx === 0 ? 0 : 48}">${escapeXml(line)}</tspan>`
+    )
+    .join('');
+
+  const orgText = escapeXml(cert.org || 'Verified Credential');
+  const num = String(index + 1).padStart(2, '0');
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="624" height="800" viewBox="0 0 624 800">
+  <defs>
+    <linearGradient id="cardBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="${bg1}"/>
+      <stop offset="100%" stop-color="${bg2}"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="${stroke}"/>
+      <stop offset="100%" stop-color="${accent2}"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.2" cy="0.15" r="0.7">
+      <stop offset="0%" stop-color="${stroke}" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="${stroke}" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="624" height="800" rx="32" fill="url(#cardBg)"/>
+  <rect width="624" height="800" rx="32" fill="url(#glow)"/>
+  <rect x="3" y="3" width="618" height="794" rx="29" fill="none" stroke="url(#rim)" stroke-opacity="0.45" stroke-width="3"/>
+  <rect x="28" y="28" width="568" height="744" rx="20" fill="none" stroke="${stroke}" stroke-opacity="0.16" stroke-width="1.5"/>
+  <circle cx="96" cy="108" r="34" fill="${stroke}" fill-opacity="0.14" stroke="${stroke}" stroke-opacity="0.45" stroke-width="2"/>
+  <path d="M96 86l6 12 13 2-9.5 9 2.2 13L96 116l-11.7 6 2.2-13L77 100l13-2z" fill="none" stroke="${subColor}" stroke-width="2.5" stroke-linejoin="round"/>
+  <text x="568" y="118" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="24" font-weight="700" fill="${mutedColor}">#${num}</text>
+  <text x="56" y="220" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" letter-spacing="3" fill="${subColor}">CERTIFICATION</text>
+  <text x="56" y="295" font-family="Inter, system-ui, sans-serif" font-size="38" font-weight="700" fill="${titleColor}">${titleTspans}</text>
+  <line x1="56" y1="620" x2="568" y2="620" stroke="${stroke}" stroke-opacity="0.22" stroke-width="1.5"/>
+  <text x="56" y="675" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="600" fill="${subColor}">${orgText}</text>
+  <text x="56" y="720" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17" fill="${mutedColor}">${escapeXml(cert.date || 'Verified Course / Workshop')}</text>
+</svg>`;
+
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
 
 const Certifications: React.FC = () => {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
+
+  const galleryItems: GalleryItem[] = useMemo(
+    () =>
+      certifications.map((cert, idx) => ({
+        image: makeCertificateCardDataUri(cert, idx, isDark),
+        text: cert.title,
+        description: cert.org
+          ? `${cert.org}${cert.date ? ` • ${cert.date}` : ''}`
+          : cert.date || 'Verified technical certification',
+        alt: `${cert.title}${cert.org ? ` — ${cert.org}` : ''}`,
+      })),
+    [isDark]
+  );
+
   return (
     <section id="certifications" className="py-24 bg-transparent overflow-x-clip">
       <div className="container mx-auto px-4 sm:px-6">
         <SectionHeading
           title="Certifications"
-          subtitle="Verified courses and technical workshops."
+          subtitle="Verified courses and technical workshops — drag, scroll, or click any card."
+          align="center"
         />
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {certifications.map((cert, i) => (
-            <motion.div
-              key={cert.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.06 }}
-            >
-              <GlassCard className="p-6 h-full flex flex-col group">
-                <div className="p-2.5 bg-purple-500/10 border border-purple-500/20 rounded-xl w-fit mb-4">
-                  <Award className="text-purple-600 dark:text-purple-400" size={20} />
-                </div>
-                <h3 className="text-lg font-bold text-card-foreground mb-1 group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors">
-                  {cert.title}
-                </h3>
-                {cert.org && (
-                  <p className="text-sm text-muted-foreground mb-4">{cert.org}</p>
-                )}
-
-                {(cert.date || cert.url) && (
-                  <div className="flex items-center justify-between mt-auto pt-3 border-t border-border">
-                    {cert.date ? (
-                      <span className="text-xs font-mono text-muted-foreground">{cert.date}</span>
-                    ) : (
-                      <span />
-                    )}
-                    {cert.url && (
-                      <a
-                        href={cert.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`View ${cert.title} credential`}
-                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted hover:bg-purple-500/15 text-xs font-medium text-card-foreground hover:text-purple-700 dark:hover:text-purple-300 border border-border transition-colors"
-                      >
-                        <span>Credential</span>
-                        <ExternalLink size={12} />
-                      </a>
-                    )}
-                  </div>
-                )}
-              </GlassCard>
-            </motion.div>
-          ))}
+        <div className="relative w-full h-[520px] sm:h-[600px]">
+          <CircularGallery
+            items={galleryItems}
+            bend={3}
+            textColor={isDark ? '#ffffff' : '#13131a'}
+            borderRadius={0.05}
+            scrollEase={0.05}
+            onItemClick={(item, index) => {
+              console.log(item.text, index);
+              const cert = certifications[index];
+              if (cert?.url) {
+                window.open(cert.url, '_blank', 'noopener,noreferrer');
+              }
+            }}
+          />
         </div>
       </div>
     </section>

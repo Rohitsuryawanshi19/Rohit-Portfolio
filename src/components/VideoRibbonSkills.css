@@ -1,0 +1,310 @@
+.vante-track {
+  --v-bg: #0a0a0b;
+  --v-ink: #f4f1ea;
+  --v-mid: #8d8b86;
+  --v-line: rgba(244, 241, 234, 0.14);
+  position: relative;
+  height: 900vh;
+}
+
+.vante-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--v-bg);
+  color: var(--v-ink);
+  font-family: 'Inter Tight', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.vante-stage .hl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  font-weight: 400;
+  font-size: clamp(40px, 6.7vw, 130px);
+  line-height: 1;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+  text-align: center;
+  will-change: transform;
+}
+
+.vante-stage #vante-l1 {
+  top: calc(50% - 0.98em);
+}
+
+.vante-stage #vante-l2 {
+  top: calc(50% + 0.03em);
+}
+
+.vante-stage #vante-l1 span,
+.vante-stage #vante-l2 span {
+  display: inline-block;
+}
+
+.vante-stage #vante-l1 span {
+  margin-right: 15vw;
+}
+
+.vante-stage #vante-l2 span {
+  margin-left: 15vw;
+}
+
+.vante-stage #vante-cap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 15em;
+  text-align: center;
+  font-size: clamp(9px, 0.74vw, 13px);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--v-ink);
+}
+
+.vante-stage #vante-gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.vante-stage .top {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  top: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  pointer-events: none;
+}
+
+.vante-stage .acts {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  pointer-events: auto;
+}
+
+.vante-stage #vante-pager {
+  display: flex;
+  margin: -26px 0 0 28px;
+  pointer-events: auto;
+}
+
+.vante-stage #vante-pager span {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 50px;
+  border: 1px solid var(--v-line);
+  border-top: 0;
+  margin-left: -1px;
+  font: 400 11px 'IBM Plex Mono', monospace;
+  color: var(--v-mid);
+}
+
+.vante-stage #vante-glow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 42%;
+  background: linear-gradient(rgba(244, 241, 234, 0.1), rgba(244, 241, 234, 0));
+}
+
+.vante-stage #vante-cross {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  top: 37.5%;
+  height: 1px;
+  background: var(--v-line);
+}
+
+.vante-stage #vante-cross i {
+  position: absolute;
+  left: 50%;
+  top: -0.62em;
+  margin-left: -0.3em;
+  font: 400 13px 'IBM Plex Mono', monospace;
+  color: var(--v-mid);
+  background: var(--v-bg);
+  padding: 0 0.3em;
+  line-height: 1.2;
+  font-style: normal;
+}
+
+.vante-stage .logo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+}
+
+.vante-stage .logo svg {
+  width: 22px;
+  height: 18px;
+  fill: var(--v-ink);
+}
+
+.vante-stage .acts a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 32px;
+  padding: 0 15px;
+  border: 1px solid rgba(244, 241, 234, 0.55);
+  border-radius: 99px;
+  color: var(--v-ink);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  transition: background 0.2s, color 0.2s;
+}
+
+.vante-stage .acts a:hover {
+  background: var(--v-ink);
+  color: var(--v-bg);
+}
+
+.vante-stage .acts a i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.vante-stage .acts a b {
+  display: block;
+  width: 13px;
+  height: 7px;
+  border-top: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+}
+
+.vante-stage #vante-hint {
+  position: absolute;
+  left: 50%;
+  top: 33px;
+  transform: translateX(-50%);
+  font: 400 11.5px 'IBM Plex Mono', monospace;
+  letter-spacing: 0.06em;
+  color: var(--v-ink);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--v-line);
+}
+
+.vante-stage .bot {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  bottom: 26px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  font-size: 12.5px;
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+.vante-stage .bot p {
+  color: var(--v-ink);
+  max-width: 21em;
+}
+
+.vante-stage .bot .mid {
+  font: 400 11.5px 'IBM Plex Mono', monospace;
+  letter-spacing: 0.06em;
+}
+
+.vante-stage .bot .mid s {
+  text-decoration: none;
+  color: var(--v-mid);
+  margin: 0 0.9em;
+}
+
+.vante-stage .bot .r {
+  justify-self: end;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font: 400 11.5px 'IBM Plex Mono', monospace;
+  letter-spacing: 0.06em;
+}
+
+.vante-stage .bot .r:after {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: var(--v-ink);
+}
+
+.vante-stage #vante-rule {
+  position: absolute;
+  left: 3.5vw;
+  right: 3.5vw;
+  top: 50%;
+  height: 1px;
+  background: var(--v-line);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.vante-stage #vante-name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 6px 11px;
+  background: var(--v-ink);
+  color: var(--v-bg);
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .vante-stage .top {
+    left: 18px;
+    right: 18px;
+    top: 18px;
+  }
+
+  .vante-stage .bot {
+    left: 18px;
+    right: 18px;
+    bottom: 18px;
+    grid-template-columns: 1fr auto;
+  }
+
+  .vante-stage .bot .mid {
+    display: none;
+  }
+
+  .vante-stage #vante-hint,
+  .vante-stage #vante-pager {
+    display: none;
+  }
+
+  .vante-stage .bot p {
+    max-width: 17em;
+    font-size: 11px;
+  }
+}
