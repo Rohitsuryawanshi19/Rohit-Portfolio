@@ -1,78 +1,40 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
+import { AppleHelloEnglishEffect } from './ui/apple-hello-effect';
 
 const LoadingScreen = ({ onComplete }: { onComplete: () => void }) => {
-  const [progress, setProgress] = useState(0);
+  const doneRef = useRef(false);
+
+  const finish = () => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    onComplete();
+  };
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      onComplete();
-      return;
+      finish();
+      return undefined;
     }
 
-    let completeTimeout: ReturnType<typeof setTimeout> | undefined;
-    const timer = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(timer);
-          completeTimeout = setTimeout(onComplete, 120);
-          return 100;
-        }
-        return Math.min(prev + 5, 100);
-      });
-    }, 30);
+    // Safety fallback if animation callback doesn't fire
+    const fallback = window.setTimeout(finish, 3400);
+    return () => window.clearTimeout(fallback);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-    return () => {
-      clearInterval(timer);
-      if (completeTimeout) clearTimeout(completeTimeout);
-    };
-  }, [onComplete]);
+  const handleComplete = () => {
+    window.setTimeout(finish, 260);
+  };
 
   return (
     <motion.div
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0, y: -40 }}
-      transition={{ duration: 0.25, ease: [0.76, 0, 0.24, 1] }}
-      className="fixed inset-0 z-[100] bg-black flex flex-col items-center justify-center"
+      exit={{ opacity: 0, y: -30 }}
+      transition={{ duration: 0.35, ease: [0.76, 0, 0.24, 1] }}
+      className="fixed inset-0 z-[100] bg-background text-foreground flex w-full h-screen flex-col justify-center items-center gap-16 px-6"
     >
-      <div className="relative flex flex-col items-center">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.3 }}
-          className="mb-8"
-        >
-          <h2 className="text-4xl md:text-6xl font-bold tracking-tighter text-white overflow-hidden">
-            <motion.span
-              initial={{ y: '100%' }}
-              animate={{ y: 0 }}
-              transition={{ duration: 0.35, ease: 'circOut' }}
-              className="inline-block"
-            >
-              ROHIT
-            </motion.span>
-            <motion.span
-              initial={{ y: '100%' }}
-              animate={{ y: 0 }}
-              transition={{ duration: 0.35, delay: 0.05, ease: 'circOut' }}
-              className="inline-block ml-4 text-purple-500"
-            >
-              SURYAWANSHI
-            </motion.span>
-          </h2>
-        </motion.div>
-
-        <div className="w-64 h-[2px] bg-white/10 rounded-full overflow-hidden relative">
-          <div
-            className="h-full bg-purple-500 transition-[width] duration-75"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-
-        <div className="mt-4 font-mono text-xs text-zinc-400 tracking-widest uppercase">
-          Loading Portfolio... {progress}%
-        </div>
-      </div>
+      <AppleHelloEnglishEffect speed={1.3} onAnimationComplete={handleComplete} />
     </motion.div>
   );
 };

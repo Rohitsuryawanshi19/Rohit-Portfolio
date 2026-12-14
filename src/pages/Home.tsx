@@ -18,16 +18,10 @@ const Certifications = lazy(() => import('../components/Certifications'));
 const Contact = lazy(() => import('../components/Contact'));
 const Footer = lazy(() => import('../components/Footer'));
 
-const LOADING_SEEN_KEY = 'rohit_portfolio_intro_seen';
-
 function shouldShowIntro(): boolean {
   if (typeof window === 'undefined') return false;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-  try {
-    return sessionStorage.getItem(LOADING_SEEN_KEY) !== '1';
-  } catch {
-    return false;
-  }
+  return true;
 }
 
 export default function Home() {
@@ -45,11 +39,6 @@ export default function Home() {
   }, [isLoading, hash]);
 
   const handleLoadingComplete = useCallback(() => {
-    try {
-      sessionStorage.setItem(LOADING_SEEN_KEY, '1');
-    } catch {
-      // ignore storage errors in restricted contexts
-    }
     setIsLoading(false);
   }, []);
 
