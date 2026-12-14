@@ -10,6 +10,11 @@ import GlyphLottery from './GlyphLottery';
 import LuminousType from './LuminousType';
 import StarBorder from './StarBorder';
 import GlassIcons, { type GlassIconsItem } from './GlassIcons';
+import ProfileCard from './ProfileCard';
+
+const PROFILE_ICON_PATTERN = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
+  "<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><path d='M24 34l18-18 18 18-7 7-11-11-11 11zM68 84l18 18 18-18-7-7-11 11-11-11z' fill='%23000000' fill-opacity='0.65'/></svg>"
+)}`;
 
 const socialIconMap: Record<SocialLink['label'], React.ElementType> = {
   GitHub: Github,
@@ -233,51 +238,35 @@ const Hero: React.FC = () => {
             </div>
           </motion.div>
 
-          {/* Right Side - Profile Photo */}
+          {/* Right Side - Profile Card */}
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="flex-shrink-0 lg:mt-6"
+            className="flex-shrink-0 lg:mt-4"
           >
-            <div className="relative">
-              <div className="relative p-[3px] rounded-full bg-gradient-to-br from-purple-600 via-blue-600 to-purple-500 shadow-2xl shadow-purple-500/15">
-                <div className="rounded-full overflow-hidden bg-background p-[3px]">
-                  <picture>
-                    <source
-                      type="image/avif"
-                      srcSet="/rohit-photo-360.avif 360w, /rohit-photo-720.avif 720w"
-                      sizes="(max-width: 640px) 288px, 360px"
-                    />
-                    <source
-                      type="image/webp"
-                      srcSet="/rohit-photo-360.webp 360w, /rohit-photo-720.webp 720w"
-                      sizes="(max-width: 640px) 288px, 360px"
-                    />
-                    <img
-                      src="/rohit-photo-720.webp"
-                      srcSet="/rohit-photo-360.webp 360w, /rohit-photo-720.webp 720w"
-                      sizes="(max-width: 640px) 288px, 360px"
-                      alt={profile.name}
-                      width={360}
-                      height={360}
-                      fetchPriority="high"
-                      decoding="async"
-                      className="w-64 h-64 sm:w-80 sm:h-80 md:w-[340px] md:h-[340px] lg:w-[360px] lg:h-[360px] rounded-full object-cover object-top"
-                    />
-                  </picture>
-                </div>
-              </div>
-
-              {profile.openToWork && (
-                <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 px-4 py-1.5 bg-card/95 backdrop-blur-md border border-border rounded-full flex items-center gap-2 shadow-lg">
-                  <span className="w-2 h-2 bg-emerald-500 rounded-full" />
-                  <span className="text-xs font-semibold text-card-foreground whitespace-nowrap">
-                    Open to Work
-                  </span>
-                </div>
-              )}
-            </div>
+            <ProfileCard
+              name="Rohit Suryawanshi"
+              title="AI-ML Engineer"
+              handle="rohit_1905"
+              handleHref="https://leetcode.com/u/rohit_1905/"
+              status="Online"
+              contactText="Contact"
+              avatarUrl="/avatar-photoroom.png"
+              iconUrl={PROFILE_ICON_PATTERN}
+              backdropColor={isDark ? '#2d1b4e' : '#ede9fe'}
+              holo={0.6}
+              glare={0.5}
+              tiltStrength={19}
+              parallax={11}
+              radius={27}
+              enableTilt={false}
+              intro={true}
+              showUserInfo={true}
+              enableMobileTilt
+              theme={isDark ? 'dark' : 'light'}
+              onContactClick={() => scrollToSection('contact')}
+            />
           </motion.div>
         </div>
       </div>
