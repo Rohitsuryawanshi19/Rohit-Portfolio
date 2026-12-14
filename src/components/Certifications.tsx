@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import SectionHeading from './ui/SectionHeading';
 import CircularGallery, { type GalleryItem } from './CircularGallery';
 import { certifications, type CertificationItem } from '../data/certifications';
@@ -88,6 +88,27 @@ function makeCertificateCardDataUri(
 const Certifications: React.FC = () => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
+
+  useEffect(() => {
+    const updateProgress = () => {
+      const track = trackRef.current;
+      if (!track) return;
+      const rect = track.getBoundingClientRect();
+      const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight);
+      const next = Math.min(1, Math.max(0, -rect.top / maxScroll));
+      setScrollProgress(next);
+    };
+
+    updateProgress();
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateProgress);
+      window.removeEventListener('resize', updateProgress);
+    };
+  }, []);
 
   const galleryItems: GalleryItem[] = useMemo(
     () =>
@@ -103,29 +124,37 @@ const Certifications: React.FC = () => {
   );
 
   return (
-    <section id="certifications" className="py-24 bg-transparent overflow-x-clip">
-      <div className="container mx-auto px-4 sm:px-6">
-        <SectionHeading
-          title="Certifications"
-          subtitle="Verified courses and technical workshops — drag, scroll, or click any card."
-          align="center"
-        />
-
-        <div className="relative w-full h-[520px] sm:h-[600px]">
-          <CircularGallery
-            items={galleryItems}
-            bend={3}
-            textColor={isDark ? '#ffffff' : '#13131a'}
-            borderRadius={0.05}
-            scrollEase={0.05}
-            onItemClick={(item, index) => {
-              console.log(item.text, index);
-              const cert = certifications[index];
-              if (cert?.url) {
-                window.open(cert.url, '_blank', 'noopener,noreferrer');
-              }
-            }}
+    <section id="certifications" className="bg-transparent overflow-x-clip">
+      <div ref={trackRef} className="relative h-[340vh]">
+        <div className="sticky top-0 min-h-screen flex flex-col justify-center py-16 container mx-auto px-4 sm:px-6">
+          <SectionHeading
+            title="Certifications"
+            subtitle="Scroll to rotate through credentials — click any card to view its title."
+            align="center"
           />
+
+          <div className="relative w-full h-[460px] sm:h-[540px]">
+            <CircularGallery
+              items={galleryItems}
+              bend={3}
+              textColor={isDark ? '#ffffff' : '#13131a'}
+              borderRadius={0.05}
+              scrollEase={0.05}
+              bounded
+              scrollProgress={scrollProgress}
+              disableWheel
+              openOnClick={false}
+              titleOnClickOnly
+              snap={false}
+              onItemClick={(item, index) => {
+                console.log(item.text, index);
+                const cert = certifications[index];
+                if (cert?.url) {
+                  window.open(cert.url, '_blank', 'noopener,noreferrer');
+                }
+              }}
+            />
+          </div>
         </div>
       </div>
     </section>

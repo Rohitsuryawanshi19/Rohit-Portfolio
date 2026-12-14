@@ -30,6 +30,10 @@ export interface CircularGalleryProps extends Omit<HTMLAttributes<HTMLDivElement
   autoScroll?: number;
   openOnClick?: boolean;
   intro?: boolean;
+  bounded?: boolean;
+  scrollProgress?: number;
+  disableWheel?: boolean;
+  titleOnClickOnly?: boolean;
   onItemClick?: (item: GalleryItem, index: number) => void;
   onActiveChange?: (index: number) => void;
   dpr?: number;
@@ -55,6 +59,10 @@ type Settings = {
   autoScroll: number;
   openOnClick: boolean;
   intro: boolean;
+  bounded: boolean;
+  scrollProgress?: number;
+  disableWheel: boolean;
+  titleOnClickOnly: boolean;
   onItemClick?: (item: GalleryItem, index: number) => void;
   onActiveChange?: (index: number) => void;
   dpr?: number;
@@ -115,6 +123,7 @@ type GalleryState = {
   lastInput: number;
   active: number;
   spacing: number;
+  clickedIndex: number;
 };
 
 type LabelSlot = { el: HTMLSpanElement; slot: number | null; font: string; text: string };
@@ -372,6 +381,10 @@ const CircularGallery = ({
   autoScroll = 0,
   openOnClick = true,
   intro = true,
+  bounded = false,
+  scrollProgress,
+  disableWheel = false,
+  titleOnClickOnly = false,
   onItemClick,
   onActiveChange,
   dpr,
@@ -408,6 +421,10 @@ const CircularGallery = ({
     autoScroll,
     openOnClick,
     intro,
+    bounded,
+    scrollProgress,
+    disableWheel,
+    titleOnClickOnly,
     onItemClick,
     onActiveChange,
     dpr
@@ -514,7 +531,8 @@ const CircularGallery = ({
       drag: null,
       lastInput: 0,
       active: 0,
-      spacing: 1
+      spacing: 1,
+      clickedIndex: -1
     };
     let cards: Card[] = [];
     let pool: LabelSlot[] = [];
@@ -589,8 +607,8 @@ const CircularGallery = ({
 
     const captionSize = () => clamp(view.height * 0.045, 15, 22);
 
-    const ensurePool = (spacing: number) => {
-      const size = Math.ceil(view.width / Math.max(spacing, 1)) + 8;
+    const ensurePool = (spacing: number, itemCount: number) => {
+      const size = Math.max(itemCount, Math.ceil(view.width / Math.max(spacing, 1)) + 8);
       if (pool.length === size) return;
       labelLayer.replaceChildren();
       pool = Array.from({ length: size }, () => {
@@ -622,11 +640,16 @@ const CircularGallery = ({
       const activeFrame = openFrame(list[wrap(state.active, count)]);
       const spread = Math.max(0, activeFrame.width / 2 - w / 2);
       const activeX = state.active * spacing - scroll;
-      const first = Math.floor((scroll - view.width / 2 - spacing * 2) / spacing);
-      const lastSlot = Math.ceil((scroll + view.width / 2 + spacing * 2) / spacing);
+      const first = s.bounded
+        ? Math.max(0, Math.floor((scroll - view.width / 2 - spacing * 2) / spacing))
+        : Math.floor((scroll - view.width / 2 - spacing * 2) / spacing);
+      const lastSlot = s.bounded
+        ? Math.min(count - 1, Math.ceil((scroll + view.width / 2 + spacing * 2) / spacing))
+        : Math.ceil((scroll + view.width / 2 + spacing * 2) / spacing);
       const next: Card[] = [];
       let lead: Card | null = null;
       for (let slot = first; slot <= lastSlot; slot++) {
+        if (s.bounded && (slot < 0 || slot >= count)) continue;
         const index = wrap(slot, count);
         const item = list[index];
         const entry = textureFor(item.image);
@@ -727,7 +750,7 @@ const CircularGallery = ({
 
     const placeLabels = (metrics: Metrics) => {
       const s = settingsRef.current;
-      ensurePool(metrics.spacing);
+      ensurePool(metrics.spacing, s.items.length);
       const used = new Set<LabelSlot>();
       const font = fontRef.current;
       const fade = (value: number) => {
@@ -738,6 +761,7 @@ const CircularGallery = ({
       if (s.showTitles) {
         cards.forEach(card => {
           if (!card.item.text) return;
+          if (s.titleOnClickOnly && card.index !== state.clickedIndex) return;
           const entry = pool[wrap(card.slot, pool.length)];
           used.add(entry);
           if (entry.slot !== card.slot || entry.text !== card.item.text) {
@@ -782,10 +806,11 @@ const CircularGallery = ({
 
     const setSlot = (slot: number, announce = true) => {
       const s = settingsRef.current;
-      state.target = slot * state.spacing;
-      if (slot !== state.active) {
-        state.active = slot;
-        const index = wrap(slot, s.items.length);
+      const clampedSlot = s.bounded ? clamp(slot, 0, Math.max(0, s.items.length - 1)) : slot;
+      state.target = clampedSlot * state.spacing;
+      if (clampedSlot !== state.active) {
+        state.active = clampedSlot;
+        const index = wrap(clampedSlot, s.items.length);
         if (announce) setActive(index);
         s.onActiveChange?.(index);
       }
@@ -820,16 +845,29 @@ const CircularGallery = ({
         prune(s.items);
         s.items.forEach(item => textureFor(item.image));
       }
-      const idle = now - state.lastInput > 1800;
+      if (s.scrollProgress !== undefined) {
+        state.target = clamp(s.scrollProgress, 0, 1) * Math.max(0, s.items.length - 1) * state.spacing;
+      } else {
+        const idle = now - state.lastInput > 1800;
+        const auto =
+          s.autoScroll &&
+          !reduce &&
+          !state.drag &&
+          state.open < 0.01 &&
+          state.hovered === null &&
+          !state.keyboard &&
+          idle;
+        if (auto) state.target += s.autoScroll * state.spacing * 0.25 * dt;
+      }
       const auto =
+        s.scrollProgress === undefined &&
         s.autoScroll &&
         !reduce &&
         !state.drag &&
         state.open < 0.01 &&
         state.hovered === null &&
         !state.keyboard &&
-        idle;
-      if (auto) state.target += s.autoScroll * state.spacing * 0.25 * dt;
+        now - state.lastInput > 1800;
       const follow = reduce ? 1 : 1 - Math.pow(1 - s.scrollEase, dt * 60);
       const before = state.scroll;
       state.scroll += (state.target - state.scroll) * follow;
@@ -1022,12 +1060,20 @@ const CircularGallery = ({
       const card = hit(drag.p);
       const s = settingsRef.current;
       if (!card) {
+        if (s.titleOnClickOnly && state.clickedIndex !== -1) {
+          state.clickedIndex = -1;
+          wake();
+        }
         if (state.open > 0.5) close();
         return;
       }
+      if (s.titleOnClickOnly) {
+        state.clickedIndex = state.clickedIndex === card.index ? -1 : card.index;
+        wake();
+      }
       s.onItemClick?.(card.item, card.index);
       if (!s.openOnClick) {
-        setSlot(card.slot);
+        if (s.scrollProgress === undefined) setSlot(card.slot);
         return;
       }
       if (state.open > 0.5 && card.slot === state.active) close();
@@ -1047,6 +1093,7 @@ const CircularGallery = ({
     };
 
     const onWheel = (event: WheelEvent) => {
+      if (settingsRef.current.disableWheel) return;
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? view.height : 1;
       const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
       if (!delta) return;

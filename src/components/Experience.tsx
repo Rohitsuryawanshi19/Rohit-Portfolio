@@ -8,28 +8,27 @@ import { experiences } from '../data/experience';
 const Experience: React.FC = () => {
   return (
     <section id="experience" className="py-24 bg-muted/20 dark:bg-white/[0.02] overflow-x-clip">
-      <div className="container mx-auto px-6">
+      <div className="container mx-auto px-4 sm:px-6">
         <SectionHeading
           title="Experience"
           subtitle="Applied machine learning and computer vision internship experience."
         />
 
-        <div className="max-w-4xl mx-auto">
+        <div className="grid lg:grid-cols-2 gap-6 max-w-6xl mx-auto">
           {experiences.map((exp, i) => (
             <motion.div
               key={`${exp.company}-${i}`}
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="relative pl-8 pb-10 border-l-2 border-border last:pb-0"
+              transition={{ delay: i * 0.08 }}
+              className="h-full"
             >
-              <div className="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-purple-600 dark:bg-purple-500 ring-4 ring-background shadow-sm" />
-
-              <GlassCard className="p-7 sm:p-8" hover={false}>
+              <GlassCard className="p-6 sm:p-8 h-full flex flex-col" hover={false}>
                 <div className="flex flex-wrap justify-between items-start gap-4 mb-5">
                   <div>
-                    <h3 className="text-xl sm:text-2xl font-bold text-card-foreground flex items-center gap-2.5">
-                      <Briefcase className="text-purple-600 dark:text-purple-400 shrink-0" size={20} />
+                    <h3 className="font-editorial text-xl sm:text-2xl font-semibold tracking-tight text-card-foreground flex items-start gap-2.5">
+                      <Briefcase className="text-purple-600 dark:text-purple-400 shrink-0 mt-1" size={20} />
                       <span>{exp.role}</span>
                     </h3>
                     <p className="text-purple-700 dark:text-purple-300 font-semibold mt-1">
@@ -49,15 +48,15 @@ const Experience: React.FC = () => {
                   </div>
                 </div>
 
-                <p className="text-muted-foreground mb-6 leading-relaxed">
+                <p className="text-muted-foreground mb-6 leading-relaxed text-sm sm:text-base">
                   {exp.description}
                 </p>
 
-                <ul className="grid md:grid-cols-2 gap-4">
+                <ul className="grid sm:grid-cols-2 gap-4 mt-auto">
                   {exp.achievements.map((item, j) => (
                     <li
                       key={j}
-                      className="flex items-start gap-3 text-sm text-card-foreground/90 leading-relaxed"
+                      className="flex items-start gap-2.5 text-xs sm:text-sm text-card-foreground/90 leading-relaxed"
                     >
                       <span className="mt-2 w-1.5 h-1.5 rounded-full bg-purple-600 dark:bg-purple-400 shrink-0" />
                       <span>{item}</span>

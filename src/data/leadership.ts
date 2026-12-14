@@ -19,11 +19,6 @@ export interface HackathonItem {
 
 export const leadershipRoles: LeadershipRole[] = [
   {
-    role: 'Event Management Lead',
-    organization: 'VIT Clubs',
-    period: 'Mar 2024 – Sep 2025',
-  },
-  {
     role: 'Event Lead',
     organization: 'Marathi Club',
     period: 'Mar 2024 – Sep 2025',
