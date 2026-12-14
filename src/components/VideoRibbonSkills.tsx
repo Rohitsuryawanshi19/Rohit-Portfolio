@@ -1,24 +1,23 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { skillCategories, type SkillCategory } from '../data/skills';
+import { projects } from '../data/projects';
+import { getShortProjectName, normalizeTechName } from '../lib/tech';
+import { useTheme } from '../context/useTheme';
 import './VideoRibbonSkills.css';
 
-const R2 = 'https://pub-86dc5b5484314368ac5436a674b0d919.r2.dev/';
-const WORK: ReadonlyArray<[string, string]> = [
-  ['Roadster 3D', 'designs/roadster-3d-car-landing.mp4'],
-  ['Living Portrait', 'aaaf/living-portrait-hero.mp4'],
-  ['Particle Self', 'aaaf/oraciteslArea.mp4'],
-  ['Robot Jellyfish', 'aaaf/medusa-jellyfish-hero.mp4'],
-  ['Ink Reveal', 'designs/ink-reveal-hover.mp4'],
-  ['Space Voyage', 'designs/space-voyage-video.mp4'],
-  ['Helion Dispatch', 'designs/helion-dispatch-landing.mp4'],
-  ['Honey Bee', 'designs/honey-bee-melli-landing.mp4'],
-];
+interface VideoRibbonSkillsProps {
+  selectedSkill?: string | null;
+  onSkillSelect?: (skill: string) => void;
+}
 
-const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-const ease = (t: number) => t * t * (3 - 2 * t);
-const out = (t: number) => 1 - (1 - t) ** 3;
-const span = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
+interface RibbonDeckItem {
+  title: string;
+  accent: string;
+  accentSecondary: string;
+  skills: string[];
+  indexLabel: string;
+}
 
 interface GridRect {
   x: number;
@@ -34,27 +33,186 @@ interface GridRect {
 interface RibbonCard {
   i: number;
   title: string;
-  v: HTMLVideoElement;
-  tex: THREE.VideoTexture;
+  tex: THREE.CanvasTexture;
   geo: THREE.PlaneGeometry;
   mat: THREE.ShaderMaterial;
   mesh: THREE.Mesh;
   rect: GridRect | null;
 }
 
-const VideoRibbonSkills: React.FC = () => {
+interface OverlayBox {
+  leftPct: number;
+  topPct: number;
+  widthPct: number;
+  heightPct: number;
+}
+
+const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const ease = (t: number) => t * t * (3 - 2 * t);
+const out = (t: number) => 1 - (1 - t) ** 3;
+const span = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
+
+function drawSkillCardCanvas(
+  item: RibbonDeckItem,
+  isDark: boolean
+): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1050;
+  canvas.height = 660;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return canvas;
+
+  const w = canvas.width;
+  const h = canvas.height;
+
+  // Background surface
+  const bg = ctx.createLinearGradient(0, 0, w, h);
+  if (isDark) {
+    bg.addColorStop(0, '#12101c');
+    bg.addColorStop(1, '#090910');
+  } else {
+    bg.addColorStop(0, '#ffffff');
+    bg.addColorStop(1, '#f4f4fa');
+  }
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  // Corner radial accent glow
+  const glow = ctx.createRadialGradient(w * 0.16, h * 0.14, 10, w * 0.16, h * 0.14, w * 0.68);
+  glow.addColorStop(0, `${item.accent}44`);
+  glow.addColorStop(0.55, `${item.accentSecondary}16`);
+  glow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, w, h);
+
+  // Top luminous accent bar
+  const bar = ctx.createLinearGradient(0, 0, w, 0);
+  bar.addColorStop(0, item.accent);
+  bar.addColorStop(1, item.accentSecondary);
+  ctx.fillStyle = bar;
+  ctx.fillRect(0, 0, w, 10);
+
+  // Subtle inner border
+  ctx.strokeStyle = `${item.accent}66`;
+  ctx.lineWidth = 4;
+  ctx.strokeRect(2, 2, w - 4, h - 4);
+
+  // Header index & category title
+  ctx.font = '600 24px "IBM Plex Mono", ui-monospace, monospace';
+  ctx.fillStyle = item.accentSecondary;
+  ctx.fillText(item.indexLabel, 56, 76);
+
+  ctx.font = '600 48px "Inter Tight", Inter, sans-serif';
+  ctx.fillStyle = isDark ? '#f4f1ea' : '#13131a';
+  ctx.fillText(item.title, 56, 142);
+
+  // Divider
+  ctx.strokeStyle = isDark ? 'rgba(244,241,234,0.14)' : 'rgba(19,19,26,0.12)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(56, 178);
+  ctx.lineTo(w - 56, 178);
+  ctx.stroke();
+
+  // Skill pills layout
+  ctx.font = '500 28px "Inter Tight", Inter, sans-serif';
+  let x = 56;
+  let y = 232;
+  const maxX = w - 56;
+  const pillH = 62;
+  const padX = 28;
+  const gapX = 18;
+  const gapY = 20;
+
+  for (const skill of item.skills) {
+    const tw = ctx.measureText(skill).width;
+    const pw = tw + padX * 2;
+    if (x + pw > maxX && x > 56) {
+      x = 56;
+      y += pillH + gapY;
+    }
+    if (y + pillH > h - 36) break;
+
+    ctx.fillStyle = isDark ? `${item.accent}22` : `${item.accent}18`;
+    ctx.strokeStyle = isDark ? `${item.accent}70` : `${item.accent}55`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(x, y, pw, pillH, 14);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = isDark ? '#f4f1ea' : '#18181b';
+    ctx.fillText(skill, x + padX, y + 40);
+
+    x += pw + gapX;
+  }
+
+  return canvas;
+}
+
+const VideoRibbonSkills: React.FC<VideoRibbonSkillsProps> = ({
+  selectedSkill = null,
+  onSkillSelect,
+}) => {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
+
   const trackRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const l1Ref = useRef<HTMLDivElement>(null);
   const l2Ref = useRef<HTMLDivElement>(null);
-  const capRef = useRef<HTMLDivElement>(null);
-  const glowRef = useRef<HTMLDivElement>(null);
-  const crossRef = useRef<HTMLDivElement>(null);
-  const hintRef = useRef<HTMLDivElement>(null);
-  const pagerRef = useRef<HTMLDivElement>(null);
   const ruleRef = useRef<HTMLDivElement>(null);
-  const nameRef = useRef<HTMLDivElement>(null);
+
+  const [gridSettled, setGridSettled] = useState(false);
+  const [hoveredCard, setHoveredCard] = useState<number | null>(null);
+  const [overlayBoxes, setOverlayBoxes] = useState<OverlayBox[]>([]);
+  const [isPortraitMobile, setIsPortraitMobile] = useState(false);
+
+  const projectsBySkill = useMemo(() => {
+    const map = new Map<string, string[]>();
+    for (const category of skillCategories) {
+      for (const skill of category.skills) {
+        const normalizedSkill = normalizeTechName(skill);
+        const matched = projects
+          .filter((project) =>
+            project.stack.some((tech) => normalizeTechName(tech) === normalizedSkill)
+          )
+          .map((project) => getShortProjectName(project.title));
+        if (matched.length > 0) map.set(skill, matched);
+      }
+    }
+    return map;
+  }, []);
+
+  const deckItems: RibbonDeckItem[] = useMemo(() => {
+    const primary = skillCategories.map((cat, idx) => ({
+      title: cat.title,
+      accent: cat.accent,
+      accentSecondary: cat.accentSecondary,
+      skills: cat.skills,
+      indexLabel: `0${idx + 1} / SKILLS`,
+    }));
+    // 2 extra ribbon-only cards (cards 7 & 8 exit before the 3x2 grid)
+    const extras: RibbonDeckItem[] = [
+      {
+        title: 'AI / ML & Vision',
+        accent: '#8b5cf6',
+        accentSecondary: '#c084fc',
+        skills: ['TensorFlow', 'scikit-learn', 'OpenCV', 'MediaPipe', 'YOLOv8'],
+        indexLabel: '07 / RIBBON',
+      },
+      {
+        title: 'Full-Stack Craft',
+        accent: '#3b82f6',
+        accentSecondary: '#60a5fa',
+        skills: ['React.js', 'FastAPI', 'Node.js', 'PostgreSQL', 'Web Deployment'],
+        indexLabel: '08 / RIBBON',
+      },
+    ];
+    return [...primary, ...extras];
+  }, []);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -122,34 +280,26 @@ const VideoRibbonSkills: React.FC = () => {
     const NY = 3;
 
     const vs = `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
-    const fs = `uniform sampler2D map;uniform vec2 cover;uniform float aspect,ready,radius;varying vec2 vUv;
+    const fs = `uniform sampler2D map;uniform float aspect,radius;varying vec2 vUv;
 void main(){
   vec2 q=(abs(vUv-.5)-.5)*vec2(aspect,1.)+radius;
   float d=length(max(q,0.))+min(max(q.x,q.y),0.)-radius;
   float px=fwidth(d),a=1.-smoothstep(-px,px,d);
   if(a<.01)discard;
   vec2 uv=vUv;if(!gl_FrontFacing)uv.x=1.-uv.x;
-  vec3 c=mix(vec3(.075),texture2D(map,(uv-.5)*cover+.5).rgb,ready);
-  float edge=smoothstep(-.012-px,-.012,d);
-  gl_FragColor=vec4(mix(c,vec3(1.),edge*.1),a);
+  vec3 c=texture2D(map,uv).rgb;
+  float edge=smoothstep(-.014-px,-.014,d);
+  gl_FragColor=vec4(mix(c,vec3(1.),edge*.14),a);
 }`;
 
-    const cards: RibbonCard[] = WORK.map(([title, src], i) => {
-      const v = document.createElement('video');
-      Object.assign(v, {
-        crossOrigin: 'anonymous',
-        muted: true,
-        loop: true,
-        playsInline: true,
-        preload: 'auto',
-        src: R2 + src,
-      });
-      v.setAttribute('playsinline', '');
-      const tex = new THREE.VideoTexture(v);
+    const cards: RibbonCard[] = deckItems.map((item, i) => {
+      const cardCanvas = drawSkillCardCanvas(item, isDark);
+      const tex = new THREE.CanvasTexture(cardCanvas);
       tex.colorSpace = THREE.NoColorSpace;
       tex.minFilter = THREE.LinearFilter;
       tex.magFilter = THREE.LinearFilter;
       tex.generateMipmaps = false;
+      tex.needsUpdate = true;
 
       const geo = new THREE.PlaneGeometry(1, 1, NX, NY);
       const mat = new THREE.ShaderMaterial({
@@ -159,23 +309,14 @@ void main(){
         side: THREE.DoubleSide,
         uniforms: {
           map: { value: tex },
-          cover: { value: new THREE.Vector2(1, 1) },
           aspect: { value: CARD_W / CARD_H },
-          ready: { value: 0 },
-          radius: { value: 0.018 },
+          radius: { value: 0.025 },
         },
       });
       const mesh = new THREE.Mesh(geo, mat);
       mesh.frustumCulled = false;
       scene.add(mesh);
-      const card: RibbonCard = { i, title, v, tex, geo, mat, mesh, rect: null };
-      v.addEventListener('loadeddata', () => {
-        const va = v.videoWidth / Math.max(1, v.videoHeight);
-        const ca = CARD_W / CARD_H;
-        mat.uniforms.cover.value.set(va > ca ? ca / va : 1, va > ca ? 1 : va / ca);
-        mat.uniforms.ready.value = 1;
-      });
-      return card;
+      return { i, title: item.title, tex, geo, mat, mesh, rect: null };
     });
 
     const GZ = 8;
@@ -186,29 +327,11 @@ void main(){
     let rows = 2;
     let tanH = 0.3153;
 
-    function resize() {
-      W = stage?.clientWidth || window.innerWidth;
-      H = stage?.clientHeight || window.innerHeight;
-      asp = W / Math.max(1, H);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(W, H, false);
-      camera.aspect = asp;
-      camera.fov = asp < 16 / 9 ? (Math.atan(0.561 / asp) * 360) / Math.PI : FOV;
-      camera.updateProjectionMatrix();
-      tanH = Math.tan((camera.fov * Math.PI) / 360);
-      cols = asp < 0.9 ? 2 : 3;
-      rows = asp < 0.9 ? 3 : 2;
-    }
-
-    window.addEventListener('resize', resize, { passive: true });
-    resize();
-    buildPath();
-
     function grid(i: number): GridRect {
       const vh = 2 * GZ * tanH;
       const vw = vh * asp;
-      const gw = vw * (cols === 3 ? 0.74 : 0.88);
-      const gap = gw * 0.017;
+      const gw = vw * (cols === 3 ? 0.78 : 0.9);
+      const gap = gw * 0.018;
       const cw = (gw - gap * (cols - 1)) / cols;
       const ch = cw / (CARD_W / CARD_H);
       const gh = ch * rows + gap * 1.6 * (rows - 1);
@@ -226,10 +349,43 @@ void main(){
       };
     }
 
+    function syncOverlayBoxes() {
+      setIsPortraitMobile(asp < 0.9);
+      const boxes: OverlayBox[] = [];
+      for (let i = 0; i < 6; i++) {
+        const g = grid(i);
+        boxes.push({
+          leftPct: ((g.x - g.w / 2) / g.vw + 0.5) * 100,
+          topPct: (0.5 - (g.y + g.h / 2) / g.vh) * 100,
+          widthPct: (g.w / g.vw) * 100,
+          heightPct: (g.h / g.vh) * 100,
+        });
+      }
+      setOverlayBoxes(boxes);
+    }
+
+    function resize() {
+      W = stage?.clientWidth || window.innerWidth;
+      H = stage?.clientHeight || window.innerHeight;
+      asp = W / Math.max(1, H);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(W, H, false);
+      camera.aspect = asp;
+      camera.fov = asp < 16 / 9 ? (Math.atan(0.561 / asp) * 360) / Math.PI : FOV;
+      camera.updateProjectionMatrix();
+      tanH = Math.tan((camera.fov * Math.PI) / 360);
+      cols = asp < 0.9 ? 2 : 3;
+      rows = asp < 0.9 ? 3 : 2;
+      syncOverlayBoxes();
+    }
+
+    window.addEventListener('resize', resize, { passive: true });
+    resize();
+    buildPath();
+
     let target = 0;
     let p = 0;
-    const frozen = false;
-    let visible = false;
+    let lastSettled = false;
 
     const readScroll = () => {
       const rect = track.getBoundingClientRect();
@@ -296,25 +452,26 @@ void main(){
       const pp = p;
       const rise = 1 - out(span(pp, 0, 0.12));
       const run = mix(-50, 76, span(pp, 0, 0.58));
+      const hlFade = 1 - span(pp, 0.55, 0.66);
 
-      if (l1Ref.current) l1Ref.current.style.transform = `translate3d(${run}vw,${rise * 34}vh,0)`;
-      if (l2Ref.current) l2Ref.current.style.transform = `translate3d(${-run}vw,${rise * 34}vh,0)`;
-
-      const capA = 1 - span(pp, 0.52, 0.57);
-      if (capRef.current) {
-        capRef.current.style.opacity = String(capA);
-        capRef.current.style.transform = `translate(-50%,calc(-50% + ${rise * 34}vh))`;
+      if (l1Ref.current) {
+        l1Ref.current.style.transform = `translate3d(${run}vw,${rise * 34}vh,0)`;
+        l1Ref.current.style.opacity = String(hlFade);
       }
-
-      const intro = String(1 - span(pp, 0, 0.05));
-      if (hintRef.current) hintRef.current.style.opacity = intro;
-      if (pagerRef.current) pagerRef.current.style.opacity = intro;
-      if (crossRef.current) crossRef.current.style.opacity = intro;
-      if (glowRef.current) glowRef.current.style.opacity = intro;
+      if (l2Ref.current) {
+        l2Ref.current.style.transform = `translate3d(${-run}vw,${rise * 34}vh,0)`;
+        l2Ref.current.style.opacity = String(hlFade);
+      }
 
       if (ruleRef.current) {
         ruleRef.current.style.transform = `scaleX(${ease(span(pp, 0.72, 0.86))})`;
         ruleRef.current.style.top = '50%';
+      }
+
+      const settledNow = pp >= 0.85;
+      if (settledNow !== lastSettled) {
+        lastSettled = settledNow;
+        setGridSettled(settledNow);
       }
 
       const pr = span(pp, RIB_A, RIB_B);
@@ -330,7 +487,8 @@ void main(){
         } else if (c.i < cols * rows) {
           const st = mix(RIB_A, RIB_B, (end + c.i * STEP) / (PATH_L + cards.length * STEP));
           const q = out(span(pp, st, st + 0.13));
-          c.mesh.visible = q > 0.001;
+          // Once settled, DOM interactive glowing cards sit seamlessly over the 3x2 grid
+          c.mesh.visible = !settledNow && q > 0.001;
           if (c.mesh.visible) poseGrid(c, q);
         } else {
           c.mesh.visible = false;
@@ -340,55 +498,13 @@ void main(){
       renderer.render(scene, camera);
     }
 
-    const onMove = (e: PointerEvent) => {
-      const nameEl = nameRef.current;
-      if (!nameEl) return;
-      const rect = stage.getBoundingClientRect();
-      const lx = e.clientX - rect.left;
-      const ly = e.clientY - rect.top;
-      let hit: RibbonCard | null = null;
-      if (p > 0.86) {
-        const nx = lx / W - 0.5;
-        const ny = 0.5 - ly / H;
-        for (const c of cards) {
-          const g = c.rect;
-          if (!g) continue;
-          const x = nx * g.vw;
-          const y = ny * g.vh;
-          if (Math.abs(x - g.x) < g.w / 2 && Math.abs(y - g.y) < g.h / 2) hit = c;
-        }
-      }
-      nameEl.style.opacity = hit ? '1' : '0';
-      if (hit) {
-        nameEl.textContent = hit.title;
-        nameEl.style.transform = `translate(${lx + 14}px,${ly + 16}px)`;
-      }
-    };
-    stage.addEventListener('pointermove', onMove, { passive: true });
-
-    const io = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      if (!visible) {
-        for (const c of cards) {
-          if (!c.v.paused) c.v.pause();
-        }
-      }
-    });
-    io.observe(track);
-
     let raf = 0;
     let alive = true;
     const loop = () => {
       if (!alive) return;
-      if (!frozen) {
-        p += (target - p) * 0.09;
-        if (Math.abs(target - p) < 0.00005) p = target;
-        for (const c of cards) {
-          if (visible && c.mesh.visible && c.v.paused) c.v.play().catch(() => {});
-          else if ((!visible || !c.mesh.visible) && !c.v.paused) c.v.pause();
-        }
-        renderFrame();
-      }
+      p += (target - p) * 0.09;
+      if (Math.abs(target - p) < 0.00005) p = target;
+      renderFrame();
       raf = window.requestAnimationFrame(loop);
     };
     renderFrame();
@@ -399,76 +515,172 @@ void main(){
       window.cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
       window.removeEventListener('scroll', readScroll);
-      stage.removeEventListener('pointermove', onMove);
-      io.disconnect();
       for (const c of cards) {
-        c.v.pause();
-        c.v.removeAttribute('src');
-        c.v.load();
         c.tex.dispose();
         c.geo.dispose();
         c.mat.dispose();
       }
       renderer.dispose();
     };
-  }, []);
+  }, [deckItems, isDark]);
+
+  const normalizedSelected = selectedSkill ? normalizeTechName(selectedSkill) : null;
+
+  const renderCategoryCard = (cat: SkillCategory, idx: number, style?: React.CSSProperties) => {
+    const isHovered = hoveredCard === idx;
+    return (
+      <div
+        key={cat.title}
+        style={{
+          ...style,
+          borderColor: isHovered ? cat.accent : undefined,
+          boxShadow: isHovered
+            ? `0 0 36px -6px ${cat.glow}, inset 0 1px 0 0 ${cat.accent}88`
+            : undefined,
+        }}
+        onMouseEnter={() => setHoveredCard(idx)}
+        onMouseLeave={() => setHoveredCard(null)}
+        className="group relative rounded-2xl border border-border bg-card/90 dark:bg-[#0e0c18]/90 backdrop-blur-md p-4 sm:p-5 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 overflow-visible"
+      >
+        {/* Top glowing accent strip */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-0 right-0 h-[3px] rounded-t-2xl transition-opacity duration-300"
+          style={{
+            background: `linear-gradient(90deg, ${cat.accent}, ${cat.accentSecondary})`,
+            opacity: isHovered ? 1 : 0.65,
+          }}
+        />
+        {/* Radial hover glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-2xl transition-opacity duration-300"
+          style={{
+            opacity: isHovered ? 1 : 0,
+            background: `radial-gradient(240px circle at 20% 15%, ${cat.glow}, transparent 70%)`,
+          }}
+        />
+
+        <div className="relative z-10 flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-border/80">
+          <h3 className="font-editorial text-sm sm:text-base lg:text-lg font-semibold tracking-tight text-card-foreground">
+            {cat.title}
+          </h3>
+          <span
+            className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border"
+            style={{
+              color: cat.accentSecondary,
+              borderColor: `${cat.accent}55`,
+              backgroundColor: `${cat.accent}18`,
+            }}
+          >
+            0{idx + 1}
+          </span>
+        </div>
+
+        <div className="relative z-10 flex flex-wrap gap-1.5 sm:gap-2 my-auto">
+          {cat.skills.map((skill) => {
+            const usedIn = projectsBySkill.get(skill);
+            const tooltipText = usedIn ? `Used in: ${usedIn.join(', ')}` : null;
+            const isSelected =
+              normalizedSelected !== null &&
+              normalizeTechName(skill) === normalizedSelected;
+
+            return (
+              <div key={skill} className="relative group/chip inline-flex">
+                <button
+                  type="button"
+                  onClick={() => onSkillSelect?.(skill)}
+                  aria-pressed={isSelected}
+                  aria-label={
+                    tooltipText ? `${skill} (${tooltipText})` : `Filter projects by ${skill}`
+                  }
+                  style={
+                    isSelected
+                      ? {
+                          backgroundColor: cat.accent,
+                          borderColor: cat.accent,
+                          color: '#ffffff',
+                          boxShadow: `0 0 14px ${cat.glow}`,
+                        }
+                      : undefined
+                  }
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded-md border transition-all ${
+                    isSelected
+                      ? ''
+                      : tooltipText
+                        ? 'bg-muted/60 border-border text-card-foreground hover:border-current'
+                        : 'bg-muted/40 border-border/80 text-muted-foreground hover:text-card-foreground hover:border-border'
+                  }`}
+                >
+                  <span>{skill}</span>
+                  {tooltipText && (
+                    <span
+                      aria-hidden="true"
+                      className="w-1.5 h-1.5 rounded-full"
+                      style={{
+                        backgroundColor: isSelected ? '#ffffff' : cat.accentSecondary,
+                      }}
+                    />
+                  )}
+                </button>
+
+                {tooltipText && (
+                  <div
+                    role="tooltip"
+                    className="pointer-events-none opacity-0 translate-y-1 group-hover/chip:opacity-100 group-hover/chip:translate-y-0 transition-all duration-150 absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 px-2 py-1 rounded-md bg-foreground text-background text-[10px] font-mono whitespace-nowrap shadow-lg z-40"
+                  >
+                    {tooltipText}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div ref={trackRef} id="vante-track" className="vante-track">
       <div ref={stageRef} className="vante-stage" id="vante-stage">
-        <div aria-label="Craft in motion">
+        <h2 aria-label="Technical Skills">
           <div ref={l1Ref} className="hl" id="vante-l1" aria-hidden="true">
-            <span>CRAFT IN</span>
+            <span>TECHNICAL</span>
           </div>
           <div ref={l2Ref} className="hl" id="vante-l2" aria-hidden="true">
-            <span>MOTION</span>
+            <span>SKILLS</span>
           </div>
-        </div>
-        <div ref={capRef} id="vante-cap">
-          Exploring ideas through daily design practice.
-        </div>
-        <div ref={glowRef} id="vante-glow" />
-        <div ref={crossRef} id="vante-cross">
-          <i>+</i>
-        </div>
+        </h2>
         <div ref={ruleRef} id="vante-rule" />
         <canvas ref={canvasRef} id="vante-gl" />
-        <div ref={hintRef} id="vante-hint">
-          START A PROJECT &nbsp;→
+
+        {/* Interactive 3x2 glowing skill cards aligned to landed WebGL slots */}
+        <div
+          aria-hidden={!gridSettled}
+          className={`absolute inset-0 z-20 transition-opacity duration-500 ${
+            gridSettled ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+          }`}
+        >
+          {isPortraitMobile ? (
+            <div className="h-full overflow-y-auto px-4 pt-20 pb-8 flex items-center">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-2xl mx-auto">
+                {skillCategories.map((cat, idx) => renderCategoryCard(cat, idx))}
+              </div>
+            </div>
+          ) : (
+            overlayBoxes.length === skillCategories.length &&
+            skillCategories.map((cat, idx) => {
+              const box = overlayBoxes[idx];
+              return renderCategoryCard(cat, idx, {
+                position: 'absolute',
+                left: `${box.leftPct}%`,
+                top: `${box.topPct}%`,
+                width: `${box.widthPct}%`,
+                height: `${box.heightPct}%`,
+              });
+            })
+          )}
         </div>
-        <header className="top">
-          <div className="logo">
-            <svg viewBox="0 0 22 18" aria-hidden="true">
-              <path d="M11 0l11 18h-6.200L11 9.600 6.200 18H0z" />
-            </svg>
-            VANTE
-          </div>
-          <div ref={pagerRef} id="vante-pager">
-            <span>←</span>
-            <span>→</span>
-          </div>
-          <nav className="acts">
-            <a href="#contact">
-              <i />
-              LET&apos;S TALK
-            </a>
-            <a href="#projects">
-              MENU
-              <b />
-            </a>
-          </nav>
-        </header>
-        <footer className="bot">
-          <p>
-            Concepts, explorations and interface experiments shared openly as part of our creative
-            process.
-          </p>
-          <div className="mid">
-            VISUALS<s>/</s>FILM<s>/</s>MUSIC<s>/</s>EXPERIMENTS
-          </div>
-          <div className="r">VIEW SHOWREEL</div>
-        </footer>
-        <div ref={nameRef} id="vante-name" />
       </div>
     </div>
   );
