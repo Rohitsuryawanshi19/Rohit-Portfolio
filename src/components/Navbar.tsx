@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Moon, Sun, Search } from 'lucide-react';
+import { Menu, X, Moon, Sun } from 'lucide-react';
 import { useTheme } from '../context/useTheme';
 import BrandLogo from './ui/BrandLogo';
-import { OPEN_COMMAND_PALETTE_EVENT } from './CommandPalette';
 
 const navLinks = [
   { name: 'Home', href: '#home', id: 'home' },
@@ -12,6 +11,7 @@ const navLinks = [
   { name: 'Projects', href: '#projects', id: 'projects' },
   { name: 'Experience', href: '#experience', id: 'experience' },
   { name: 'Leadership', href: '#leadership', id: 'leadership' },
+  { name: 'Education', href: '#education', id: 'education' },
   { name: 'Certifications', href: '#certifications', id: 'certifications' },
   { name: 'Contact', href: '#contact', id: 'contact' },
 ];
@@ -126,7 +126,7 @@ const Navbar: React.FC = () => {
           : 'py-5 bg-transparent'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
+      <div className="w-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
         <a
           href="#home"
           aria-label="Rohit Suryawanshi Home"
@@ -135,8 +135,8 @@ const Navbar: React.FC = () => {
           <BrandLogo size="md" />
         </a>
 
-        {/* Desktop Nav */}
-        <div className="hidden lg:flex items-center gap-6 xl:gap-7">
+        {/* Centered Desktop Nav Links */}
+        <div className="hidden lg:flex flex-1 items-center justify-center gap-5 xl:gap-7">
           {navLinks.map((link) => {
             const isActive = activeId === link.id;
             return (
@@ -144,7 +144,7 @@ const Navbar: React.FC = () => {
                 key={link.name}
                 href={link.href}
                 aria-current={isActive ? 'location' : undefined}
-                className={`text-sm font-medium transition-colors relative py-1 ${
+                className={`text-sm font-medium transition-colors relative py-1 whitespace-nowrap ${
                   isActive
                     ? 'text-foreground font-semibold'
                     : 'text-muted-foreground hover:text-foreground'
@@ -159,29 +159,14 @@ const Navbar: React.FC = () => {
               </a>
             );
           })}
+        </div>
 
-          <a
-            href="#contact"
-            className="px-4 py-2 bg-foreground text-background rounded-full text-sm font-semibold hover:bg-purple-600 hover:text-white transition-colors shrink-0"
-          >
-            Hire Me
-          </a>
-
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT))}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono text-muted-foreground hover:text-foreground bg-muted/60 border border-border rounded-full hover:bg-muted transition-colors"
-            aria-label="Open command palette (Ctrl+K)"
-            title="Command palette (Ctrl+K)"
-          >
-            <Search className="w-3.5 h-3.5" />
-            <span>⌘K</span>
-          </button>
-
+        {/* Desktop Theme Switch (far top-right) */}
+        <div className="hidden lg:flex items-center shrink-0">
           <button
             type="button"
             onClick={toggleTheme}
-            className="p-2 text-foreground bg-muted/60 border border-border rounded-full hover:bg-muted transition-colors"
+            className="p-2.5 text-foreground bg-muted/60 border border-border rounded-full hover:bg-muted transition-colors"
             aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
             title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
           >
@@ -189,18 +174,8 @@ const Navbar: React.FC = () => {
           </button>
         </div>
 
-        {/* Mobile Controls */}
-        <div className="flex lg:hidden items-center gap-2">
-          <button
-            type="button"
-            data-mobile-nav-control
-            onClick={() => window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT))}
-            className="p-2 text-foreground bg-muted/60 border border-border rounded-full hover:bg-muted transition-colors"
-            aria-label="Open command palette"
-          >
-            <Search className="w-4 h-4" />
-          </button>
-
+        {/* Mobile Controls (far top-right) */}
+        <div className="flex lg:hidden items-center gap-2 shrink-0">
           <button
             type="button"
             data-mobile-nav-control
@@ -259,14 +234,6 @@ const Navbar: React.FC = () => {
                   </a>
                 );
               })}
-
-              <a
-                href="#contact"
-                onClick={() => closeMobileMenu(false)}
-                className="mt-2 px-4 py-2.5 bg-foreground text-background rounded-xl text-center text-sm font-semibold hover:bg-purple-600 hover:text-white transition-colors"
-              >
-                Hire Me
-              </a>
             </div>
           </motion.div>
         )}
