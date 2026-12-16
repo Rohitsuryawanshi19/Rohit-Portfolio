@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import SectionHeading from './ui/SectionHeading';
 import VideoModal from './ui/VideoModal';
@@ -206,16 +206,15 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
 
 const Projects: React.FC<ProjectsProps> = ({ selectedSkill = null, onSelectSkill }) => {
   const [activeTab, setActiveTab] = useState<FilterTab>('All');
-  const [activeSlide, setActiveSlide] = useState(0);
   const [publicRepos, setPublicRepos] = useState<number | null>(null);
   const [pinnedRepos, setPinnedRepos] = useState<RepoSummary[]>([]);
   const [activeVideo, setActiveVideo] = useState<{ title: string; url: string } | null>(null);
+  const runwayRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (selectedSkill) {
       setActiveTab('All');
     }
-    setActiveSlide(0);
   }, [selectedSkill]);
 
   useEffect(() => {
@@ -279,123 +278,142 @@ const Projects: React.FC<ProjectsProps> = ({ selectedSkill = null, onSelectSkill
     setActiveVideo({ title: project.title, url: videoUrl });
   };
 
-  return (
-    <section id="projects" className="py-24 bg-transparent overflow-x-clip">
-      <div className="container mx-auto px-4 sm:px-6">
-        <SectionHeading
-          title="Featured Projects"
-          subtitle="Production-focused systems across computer vision, real-time ML, and full-stack web engineering."
-        />
+  const getScrollProgress = useCallback(() => {
+    const runway = runwayRef.current;
+    if (!runway) return 0;
+    const rect = runway.getBoundingClientRect();
+    const maxScroll = Math.max(1, runway.offsetHeight - window.innerHeight);
+    return Math.min(1, Math.max(0, -rect.top / maxScroll));
+  }, []);
 
-        {/* Filter Tabs, Skill Chip & Optional GitHub Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 mb-10">
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3 max-w-full">
-            <div
-              role="tablist"
-              aria-label="Filter projects by category"
-              className="inline-flex max-w-full flex-wrap items-center gap-1 p-1 rounded-full bg-foreground/5 border border-border"
-            >
-              {FILTER_TABS.map((tab) => {
-                const active = activeTab === tab;
-                return (
-                  <button
-                    key={tab}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => {
-                      setActiveTab(tab);
-                      setActiveSlide(0);
-                    }}
-                    className={`px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all ${
-                      active
-                        ? 'bg-gradient-to-r from-purple-600 to-blue-600 text-white shadow'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    {tab}
-                  </button>
-                );
-              })}
+  const runwayHeightStyle =
+    filtered.length > 1
+      ? { height: `${100 + (filtered.length - 1) * 75}vh` }
+      : undefined;
+
+  return (
+    <section id="projects" className="bg-transparent overflow-x-clip">
+      <div ref={runwayRef} style={runwayHeightStyle} className="relative">
+        <div
+          className={`${
+            filtered.length > 1 ? 'sticky top-0 min-h-screen' : ''
+          } flex flex-col justify-center py-16 sm:py-20 container mx-auto px-4 sm:px-6`}
+        >
+          <SectionHeading
+            title="Featured Projects"
+            subtitle="Production-focused systems across computer vision, real-time ML, and full-stack web engineering."
+          />
+
+          {/* Filter Tabs, Skill Chip & Optional GitHub Strip */}
+          <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 mb-8">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 max-w-full">
+              <div
+                role="tablist"
+                aria-label="Filter projects by category"
+                className="inline-flex max-w-full flex-wrap items-center gap-1 p-1 rounded-full bg-foreground/5 border border-border"
+              >
+                {FILTER_TABS.map((tab) => {
+                  const active = activeTab === tab;
+                  return (
+                    <button
+                      key={tab}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setActiveTab(tab)}
+                      className={`px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all ${
+                        active
+                          ? 'bg-gradient-to-r from-purple-600 to-blue-600 text-white shadow'
+                          : 'text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      {tab}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {selectedSkill && (
+                <button
+                  type="button"
+                  onClick={() => onSelectSkill?.(null)}
+                  aria-label={`Clear ${selectedSkill} filter`}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-500/15 border border-purple-500/35 text-xs font-mono font-semibold text-purple-700 dark:text-purple-200 hover:bg-purple-500/25 transition-colors"
+                >
+                  <span>Skill: {selectedSkill}</span>
+                  <X size={13} />
+                </button>
+              )}
             </div>
 
-            {selectedSkill && (
-              <button
-                type="button"
-                onClick={() => onSelectSkill?.(null)}
-                aria-label={`Clear ${selectedSkill} filter`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-500/15 border border-purple-500/35 text-xs font-mono font-semibold text-purple-700 dark:text-purple-200 hover:bg-purple-500/25 transition-colors"
+            {publicRepos !== null && (
+              <a
+                href={profile.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex max-w-full items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-foreground/5 border border-border text-[11px] sm:text-xs font-mono text-muted-foreground hover:text-foreground hover:border-purple-500/40 transition-colors"
               >
-                <span>Skill: {selectedSkill}</span>
-                <X size={13} />
-              </button>
+                <FolderGit2 size={14} className="text-purple-600 dark:text-purple-400 shrink-0" />
+                <span>GitHub: {publicRepos} public repos</span>
+              </a>
             )}
           </div>
 
-          {publicRepos !== null && (
-            <a
-              href={profile.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex max-w-full items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-foreground/5 border border-border text-[11px] sm:text-xs font-mono text-muted-foreground hover:text-foreground hover:border-purple-500/40 transition-colors"
-            >
-              <FolderGit2 size={14} className="text-purple-600 dark:text-purple-400 shrink-0" />
-              <span>GitHub: {publicRepos} public repos</span>
-            </a>
+          {/* Empty Filter State */}
+          {filtered.length === 0 && (
+            <div className="rounded-2xl border border-border bg-card p-8 text-center">
+              <p className="text-sm text-muted-foreground mb-4">
+                No projects match the current filter combination
+                {selectedSkill ? ` (${selectedSkill})` : ''}.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectSkill?.(null);
+                  setActiveTab('All');
+                }}
+                className="px-4 py-2 rounded-full bg-foreground text-background text-xs font-bold hover:bg-purple-600 hover:text-white transition-colors"
+              >
+                Show all projects
+              </button>
+            </div>
+          )}
+
+          {/* Concave 3D Carousel Project Cards */}
+          {filtered.length > 0 && (
+            <ConcaveCarousel
+              aspect={2}
+              size={0.53}
+              curvature={1.15}
+              distance={3.2}
+              gap={10}
+              radius={11}
+              dim={0.3}
+              autoDrift={0.22}
+              getScrollProgress={filtered.length > 1 ? getScrollProgress : undefined}
+              resetToken={`${activeTab}:${selectedSkill ?? ''}`}
+              items={filtered.map((project, i) => ({
+                key: project.slug,
+                title: project.title,
+                content: (
+                  <ProjectCard
+                    project={project}
+                    index={i}
+                    selectedSkill={selectedSkill}
+                    onSelectSkill={onSelectSkill}
+                    onOpenVideo={openVideo}
+                  />
+                ),
+              }))}
+            />
           )}
         </div>
+      </div>
 
-        {/* Empty Filter State */}
-        {filtered.length === 0 && (
-          <div className="rounded-2xl border border-border bg-card p-8 text-center">
-            <p className="text-sm text-muted-foreground mb-4">
-              No projects match the current filter combination
-              {selectedSkill ? ` (${selectedSkill})` : ''}.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                onSelectSkill?.(null);
-                setActiveTab('All');
-              }}
-              className="px-4 py-2 rounded-full bg-foreground text-background text-xs font-bold hover:bg-purple-600 hover:text-white transition-colors"
-            >
-              Show all projects
-            </button>
-          </div>
-        )}
-
-        {/* Concave 3D Carousel Project Cards */}
-        {filtered.length > 0 && (
-          <ConcaveCarousel
-            aspect={2}
-            size={0.53}
-            curvature={0.9}
-            distance={3.2}
-            gap={10}
-            radius={11}
-            dim={0.3}
-            activeIndex={activeSlide}
-            onActiveChange={setActiveSlide}
-            items={filtered.map((project, i) => ({
-              key: project.slug,
-              title: project.title,
-              content: (
-                <ProjectCard
-                  project={project}
-                  index={i}
-                  selectedSkill={selectedSkill}
-                  onSelectSkill={onSelectSkill}
-                  onOpenVideo={openVideo}
-                />
-              ),
-            }))}
-          />
-        )}
-
-        {/* Pinned GitHub Repos Strip (hidden silently if API fails) */}
-        {pinnedRepos.length > 0 && (
-          <div className="mt-12 pt-8 border-t border-border">
+      {/* Pinned GitHub Repos Strip (hidden silently if API fails) */}
+      {pinnedRepos.length > 0 && (
+        <div className="container mx-auto px-4 sm:px-6 pb-20">
+          <div className="pt-8 border-t border-border">
             <div className="flex items-center justify-between gap-4 mb-4">
               <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
                 Pinned Repositories (Live GitHub Metadata)
@@ -432,8 +450,8 @@ const Projects: React.FC<ProjectsProps> = ({ selectedSkill = null, onSelectSkill
               ))}
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Demo Video Modal */}
       <VideoModal

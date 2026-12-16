@@ -32,6 +32,7 @@ export interface CircularGalleryProps extends Omit<HTMLAttributes<HTMLDivElement
   intro?: boolean;
   bounded?: boolean;
   scrollProgress?: number;
+  getScrollProgress?: () => number;
   disableWheel?: boolean;
   titleOnClickOnly?: boolean;
   onItemClick?: (item: GalleryItem, index: number) => void;
@@ -61,6 +62,7 @@ type Settings = {
   intro: boolean;
   bounded: boolean;
   scrollProgress?: number;
+  getScrollProgress?: () => number;
   disableWheel: boolean;
   titleOnClickOnly: boolean;
   onItemClick?: (item: GalleryItem, index: number) => void;
@@ -383,6 +385,7 @@ const CircularGallery = ({
   intro = true,
   bounded = false,
   scrollProgress,
+  getScrollProgress,
   disableWheel = false,
   titleOnClickOnly = false,
   onItemClick,
@@ -423,6 +426,7 @@ const CircularGallery = ({
     intro,
     bounded,
     scrollProgress,
+    getScrollProgress,
     disableWheel,
     titleOnClickOnly,
     onItemClick,
@@ -845,8 +849,9 @@ const CircularGallery = ({
         prune(s.items);
         s.items.forEach(item => textureFor(item.image));
       }
-      if (s.scrollProgress !== undefined) {
-        state.target = clamp(s.scrollProgress, 0, 1) * Math.max(0, s.items.length - 1) * state.spacing;
+      const externalProgress = s.getScrollProgress ? s.getScrollProgress() : s.scrollProgress;
+      if (externalProgress !== undefined) {
+        state.target = clamp(externalProgress, 0, 1) * Math.max(0, s.items.length - 1) * state.spacing;
       } else {
         const idle = now - state.lastInput > 1800;
         const auto =
@@ -860,7 +865,7 @@ const CircularGallery = ({
         if (auto) state.target += s.autoScroll * state.spacing * 0.25 * dt;
       }
       const auto =
-        s.scrollProgress === undefined &&
+        (s.getScrollProgress ? s.getScrollProgress() : s.scrollProgress) === undefined &&
         s.autoScroll &&
         !reduce &&
         !state.drag &&
@@ -1174,6 +1179,13 @@ const CircularGallery = ({
     container.addEventListener('keydown', onKeyDown);
     container.addEventListener('focusin', onFocusIn);
     container.addEventListener('focusout', onFocusOut);
+    const onWindowScroll = () => {
+      if (settingsRef.current.getScrollProgress) {
+        wake();
+      }
+    };
+
+    window.addEventListener('scroll', onWindowScroll, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
     document.addEventListener('keydown', onAnyKey, true);
     document.addEventListener('pointerdown', onAnyPointer, true);
@@ -1213,6 +1225,7 @@ const CircularGallery = ({
       container.removeEventListener('focusin', onFocusIn);
       container.removeEventListener('focusout', onFocusOut);
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('scroll', onWindowScroll);
       document.removeEventListener('keydown', onAnyKey, true);
       document.removeEventListener('pointerdown', onAnyPointer, true);
       labelLayer.replaceChildren();
