@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import SectionHeading from './ui/SectionHeading';
-import GlassCard from './ui/GlassCard';
 import VideoModal from './ui/VideoModal';
-import StickyCardStack from './StickyCardStack';
+import ConcaveCarousel from './ConcaveCarousel';
+import { useTheme } from '../context/useTheme';
 import {
   Github,
   ExternalLink,
@@ -57,97 +57,111 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
   onSelectSkill,
   onOpenVideo,
 }) => {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const resolvedVideoUrl = project.videoUrl ?? caseStudiesBySlug[project.slug]?.videoUrl ?? null;
   const normalizedSelected = selectedSkill ? normalizeTechName(selectedSkill) : null;
   const cardIndex = String(index + 1).padStart(2, '0');
+  const visibleStack = project.stack.slice(0, 6);
+  const extraStackCount = project.stack.length - visibleStack.length;
 
   return (
-    <GlassCard
-      hover={false}
-      className="group p-6 sm:p-8 bg-card/95 dark:bg-[#0e0c18]/95 border-border hover:border-purple-500/50 shadow-xl shadow-black/15 dark:shadow-black/50"
+    <div
+      style={{
+        background: isDark
+          ? 'linear-gradient(145deg, rgba(24, 20, 38, 0.96) 0%, rgba(12, 11, 20, 0.97) 100%)'
+          : 'linear-gradient(145deg, rgba(255, 255, 255, 0.97) 0%, rgba(245, 243, 255, 0.96) 100%)',
+      }}
+      className="group relative h-full w-full rounded-[11px] border border-border hover:border-purple-500/45 p-5 sm:p-6 flex flex-col justify-between gap-3 backdrop-blur-md transition-colors duration-300 overflow-hidden"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="font-mono text-xs font-bold text-muted-foreground">
-            #{cardIndex}
-          </span>
-          <span className="px-3 py-1 text-[11px] font-bold bg-purple-600/90 text-white rounded-full uppercase tracking-wider">
-            {project.category}
-          </span>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-16 -right-16 w-44 h-44 rounded-full blur-2xl opacity-35"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(168,85,247,0.4) 0%, rgba(59,130,246,0.18) 55%, transparent 75%)',
+        }}
+      />
+
+      <div className="relative z-10 flex flex-col gap-2.5 min-h-0">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-xs font-bold text-muted-foreground">
+              #{cardIndex}
+            </span>
+            <span className="px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold bg-purple-600/90 text-white rounded-full uppercase tracking-wider">
+              {project.category}
+            </span>
+          </div>
+          {project.featured && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-purple-500/15 text-purple-700 dark:text-purple-200 border border-purple-500/30 rounded-full">
+              <Sparkles size={10} /> Featured
+            </span>
+          )}
         </div>
-        {project.featured && (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-purple-500/15 text-purple-700 dark:text-purple-200 border border-purple-500/30 rounded-full">
-            <Sparkles size={10} /> Featured
-          </span>
-        )}
-      </div>
 
-      <h3 className="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-card-foreground mb-2.5 group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors">
-        {project.title}
-      </h3>
-      <p className="text-muted-foreground text-sm sm:text-base mb-5 leading-relaxed">
-        {project.oneLiner}
-      </p>
+        <div>
+          <h3 className="font-editorial text-xl sm:text-2xl font-semibold tracking-tight text-card-foreground leading-tight truncate group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors">
+            {project.title}
+          </h3>
+          <p className="text-muted-foreground text-xs sm:text-sm mt-1.5 leading-snug line-clamp-2">
+            {project.oneLiner}
+          </p>
+        </div>
 
-      {/* Metrics */}
-      <div className="flex flex-wrap gap-2 mb-5">
-        {project.metrics.map((metric) => (
-          <span
-            key={metric}
-            className="text-xs font-mono px-2.5 py-1 bg-purple-500/10 border border-purple-500/25 text-purple-700 dark:text-purple-200 rounded-md"
-          >
-            {metric}
-          </span>
-        ))}
-      </div>
-
-      {/* Highlights */}
-      {project.highlights && project.highlights.length > 0 && (
-        <ul className="space-y-1.5 mb-5">
-          {project.highlights.map((item) => (
-            <li key={item} className="flex items-start gap-2 text-xs sm:text-sm text-muted-foreground">
-              <span className="mt-2 w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400 shrink-0" />
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {/* Clickable Stack Chips */}
-      <div className="flex flex-wrap gap-1.5 mb-6">
-        {project.stack.map((tech) => {
-          const active =
-            normalizedSelected !== null &&
-            normalizeTechName(tech) === normalizedSelected;
-          return (
-            <button
-              key={tech}
-              type="button"
-              aria-pressed={active}
-              onClick={() => onSelectSkill?.(active ? null : tech)}
-              title={`Filter projects by ${tech}`}
-              className={`text-[11px] font-mono px-2.5 py-0.5 rounded border transition-colors ${
-                active
-                  ? 'bg-purple-600 border-purple-600 text-white'
-                  : 'bg-muted/80 border-border text-card-foreground/80 hover:border-purple-500/50 hover:text-purple-700 dark:hover:text-purple-300'
-              }`}
+        {/* Metrics */}
+        <div className="flex flex-wrap gap-1.5">
+          {project.metrics.slice(0, 3).map((metric) => (
+            <span
+              key={metric}
+              className="text-[10px] sm:text-[11px] font-mono px-2 py-0.5 bg-purple-500/10 border border-purple-500/25 text-purple-700 dark:text-purple-200 rounded-md"
             >
-              {tech}
-            </button>
-          );
-        })}
+              {metric}
+            </span>
+          ))}
+        </div>
+
+        {/* Clickable Stack Chips */}
+        <div className="flex flex-wrap gap-1.5">
+          {visibleStack.map((tech) => {
+            const active =
+              normalizedSelected !== null &&
+              normalizeTechName(tech) === normalizedSelected;
+            return (
+              <button
+                key={tech}
+                type="button"
+                aria-pressed={active}
+                onClick={() => onSelectSkill?.(active ? null : tech)}
+                title={`Filter projects by ${tech}`}
+                className={`text-[10px] sm:text-[11px] font-mono px-2 py-0.5 rounded border transition-colors ${
+                  active
+                    ? 'bg-purple-600 border-purple-600 text-white'
+                    : 'bg-muted/70 border-border text-card-foreground/85 hover:border-purple-500/50 hover:text-purple-700 dark:hover:text-purple-300'
+                }`}
+              >
+                {tech}
+              </button>
+            );
+          })}
+          {extraStackCount > 0 && (
+            <span className="text-[10px] sm:text-[11px] font-mono px-2 py-0.5 rounded border border-border/60 text-muted-foreground">
+              +{extraStackCount}
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Actions */}
-      <div className="pt-4 border-t border-border flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-4">
+      <div className="relative z-10 pt-3 border-t border-border/80 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-3.5">
           {Boolean(caseStudiesBySlug[project.slug]) && (
             <Link
               to={`/projects/${project.slug}`}
               onClick={() => trackEvent('project_click', { slug: project.slug, target: 'case_study' })}
-              className="inline-flex items-center gap-1 text-sm font-bold text-purple-700 dark:text-purple-300 hover:text-purple-600 dark:hover:text-purple-200 transition-colors"
+              className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-purple-700 dark:text-purple-300 hover:text-purple-600 dark:hover:text-purple-200 transition-colors"
             >
-              Case study <ArrowUpRight size={15} />
+              Case study <ArrowUpRight size={14} />
             </Link>
           )}
           <a
@@ -155,17 +169,17 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => trackEvent('project_click', { slug: project.slug, target: 'github' })}
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-card-foreground hover:text-purple-600 dark:hover:text-purple-300 transition-colors"
+            className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-card-foreground hover:text-purple-600 dark:hover:text-purple-300 transition-colors"
           >
-            <Github size={16} /> GitHub
+            <Github size={14} /> GitHub
           </a>
           {resolvedVideoUrl && (
             <button
               type="button"
               onClick={() => onOpenVideo(project, resolvedVideoUrl)}
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-purple-700 dark:text-purple-300 hover:text-purple-600 dark:hover:text-purple-200 transition-colors"
+              className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-purple-700 dark:text-purple-300 hover:text-purple-600 dark:hover:text-purple-200 transition-colors"
             >
-              <PlayCircle size={15} /> Demo Video
+              <PlayCircle size={14} /> Demo
             </button>
           )}
         </div>
@@ -176,22 +190,23 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => trackEvent('project_click', { slug: project.slug, target: 'live' })}
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-blue-700 dark:text-blue-300 hover:text-blue-600 dark:hover:text-blue-200 transition-colors"
+            className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-blue-700 dark:text-blue-300 hover:text-blue-600 dark:hover:text-blue-200 transition-colors"
           >
-            <ExternalLink size={15} /> Live
+            <ExternalLink size={14} /> Live
           </a>
         ) : (
-          <span className="inline-flex items-center gap-1.5 text-xs font-mono text-muted-foreground">
-            <Clock size={13} /> {project.demoFallbackLabel ?? 'Live demo coming soon'}
+          <span className="inline-flex items-center gap-1 text-[11px] font-mono text-muted-foreground">
+            <Clock size={12} /> {project.demoFallbackLabel ?? 'Live demo coming soon'}
           </span>
         )}
       </div>
-    </GlassCard>
+    </div>
   );
 };
 
 const Projects: React.FC<ProjectsProps> = ({ selectedSkill = null, onSelectSkill }) => {
   const [activeTab, setActiveTab] = useState<FilterTab>('All');
+  const [activeSlide, setActiveSlide] = useState(0);
   const [publicRepos, setPublicRepos] = useState<number | null>(null);
   const [pinnedRepos, setPinnedRepos] = useState<RepoSummary[]>([]);
   const [activeVideo, setActiveVideo] = useState<{ title: string; url: string } | null>(null);
@@ -200,6 +215,7 @@ const Projects: React.FC<ProjectsProps> = ({ selectedSkill = null, onSelectSkill
     if (selectedSkill) {
       setActiveTab('All');
     }
+    setActiveSlide(0);
   }, [selectedSkill]);
 
   useEffect(() => {
@@ -287,7 +303,10 @@ const Projects: React.FC<ProjectsProps> = ({ selectedSkill = null, onSelectSkill
                     type="button"
                     role="tab"
                     aria-selected={active}
-                    onClick={() => setActiveTab(tab)}
+                    onClick={() => {
+                      setActiveTab(tab);
+                      setActiveSlide(0);
+                    }}
                     className={`px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all ${
                       active
                         ? 'bg-gradient-to-r from-purple-600 to-blue-600 text-white shadow'
@@ -346,11 +365,21 @@ const Projects: React.FC<ProjectsProps> = ({ selectedSkill = null, onSelectSkill
           </div>
         )}
 
-        {/* Sticky Stacked Project Cards (image-free) */}
+        {/* Concave 3D Carousel Project Cards */}
         {filtered.length > 0 && (
-          <StickyCardStack
+          <ConcaveCarousel
+            aspect={2}
+            size={0.53}
+            curvature={0.9}
+            distance={3.2}
+            gap={10}
+            radius={11}
+            dim={0.3}
+            activeIndex={activeSlide}
+            onActiveChange={setActiveSlide}
             items={filtered.map((project, i) => ({
               key: project.slug,
+              title: project.title,
               content: (
                 <ProjectCard
                   project={project}
