@@ -16,7 +16,7 @@ import ArchitectureDiagram from '../components/ui/ArchitectureDiagram';
 import VideoModal from '../components/ui/VideoModal';
 import BrandLogo from '../components/ui/BrandLogo';
 import Footer from '../components/Footer';
-import DitherCursor from '../components/DitherCursor';
+import CustomCursor from '../components/CustomCursor';
 import NotFound from './NotFound';
 import { trackEvent } from '../lib/analytics';
 
@@ -72,14 +72,7 @@ const ProjectDetail: React.FC = () => {
       >
         Skip to content
       </a>
-      <DitherCursor
-        ditherSize={5}
-        radius={0.04}
-        exponent={0.5}
-        decay={0.019000000000000003}
-        intensity={0.6}
-        color="#8e01ff"
-      />
+      <CustomCursor />
 
       <header className="border-b border-border bg-background/80 backdrop-blur-lg sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
